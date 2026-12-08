@@ -1,0 +1,8 @@
+{
+  "season": {"year": 2026, "type": 2},
+  "week": {"number": 12},
+  "events": [
+    {"id": "2", "name": "Kansas City at Buffalo", "shortName": "KC @ BUF", "date": "2026-11-26T21:25Z"},
+    {"id": "1", "name": "Green Bay at Los Angeles", "shortName": "GB @ LAR", "date": "2026-11-26T01:00Z"}
+  ]
+}

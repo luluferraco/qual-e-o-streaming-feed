@@ -1,0 +1,19 @@
+{
+  "_source": "365scores week 12 listing, checked by hand; edit weekly",
+  "GB @ LAR":  {"channel": "netflix"},
+  "CHI @ DET": {"channel": "sportv2"},
+  "PHI @ DAL": {"channel": "sportv2"},
+  "KC @ BUF":  {"channel": "getv", "note": "also on SporTV 2"},
+  "DEN @ PIT": {"channel": "prime"},
+  "ATL @ MIN": {"channel": "disney"},
+  "NO @ CIN":  {"channel": "sportv2"},
+  "BAL @ HOU": {"channel": "dazn"},
+  "NYG @ IND": {"channel": "dazn"},
+  "NYJ @ MIA": {"channel": "dazn"},
+  "TEN @ JAX": {"channel": "dazn"},
+  "NE @ LAC":  {"channel": "dazn"},
+  "SEA @ SF":  {"channel": "disney"},
+  "WSH @ ARI": {"channel": "sportv2"},
+  "LV @ CLE":  {"channel": "sportv2", "note": "source said Browns x Commanders; verify"},
+  "CAR @ TB":  {"channel": "disney"}
+}

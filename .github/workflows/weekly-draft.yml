@@ -1,0 +1,31 @@
+name: Weekly draft
+on:
+  schedule: [{cron: "0 12 * * 3"}]   # Wednesdays 09:00 in Brazil
+  workflow_dispatch:
+permissions: {contents: write, pull-requests: write}
+concurrency: {group: weekly-draft}
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: python scripts/draft_week.py
+      # Tests run here because PRs opened with GITHUB_TOKEN do not trigger other workflows.
+      - run: python -m unittest discover -s tests -v
+      - name: Open a PR if there are new games
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -n "$(git status --porcelain data/broadcasts)" ] || exit 0
+          branch="draft/$(date -u +%F)-$GITHUB_RUN_ID"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add data/broadcasts
+          git commit -m "Draft broadcasts for the upcoming week"
+          git push origin "$branch"
+          gh pr create --base main --head "$branch" \
+            --title "Draft broadcasts $(date -u +%F)" \
+            --body "Fill in each \`channel\` in the changed file, then merge. Valid keys are in \`data/channels.json\`."

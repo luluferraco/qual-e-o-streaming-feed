@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "games.json",
+  "type": "object",
+  "required": ["schemaVersion", "generatedAt", "season", "week", "games"],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "generatedAt": {"type": "string"},
+    "season": {"type": "integer"},
+    "week": {"type": "integer"},
+    "games": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "shortName", "kickoffUTC", "kickoffBRT", "channel", "channelName", "resolver", "url", "note"],
+        "properties": {
+          "id": {"type": "string"},
+          "name": {"type": "string"},
+          "shortName": {"type": "string"},
+          "kickoffUTC": {"type": "string"},
+          "kickoffBRT": {"type": "string"},
+          "channel": {"type": ["string", "null"]},
+          "channelName": {"type": ["string", "null"]},
+          "resolver": {"type": ["object", "null"]},
+          "url": {"type": ["string", "null"]},
+          "note": {"type": ["string", "null"]}
+        }
+      }
+    }
+  }
+}

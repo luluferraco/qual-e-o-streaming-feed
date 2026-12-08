@@ -1,0 +1,10 @@
+{
+  "netflix": {"name": "Netflix",          "url": "https://www.netflix.com/"},
+  "prime":   {"name": "Prime Video",      "url": "aiv://"},
+  "disney":  {"name": "ESPN / Disney+",   "url": "disneyplus://"},
+  "dazn":    {"name": "DAZN",             "url": "https://www.dazn.com/"},
+  "sportv2": {"name": "SporTV 2",         "url": "https://globoplay.globo.com/sportv-2/ao-vivo/7339117/"},
+  "getv":    {"name": "ge tv (YouTube)",  "url": "youtube://",
+              "resolver": {"type": "youtube_live", "channelHandle": "@getv", "channelId": "UCgCKagVhzGnZcuP9bSMgMCg",
+                           "openTemplate": "youtube://www.youtube.com/watch?v={videoId}"}}
+}
