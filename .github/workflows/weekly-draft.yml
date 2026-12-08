@@ -28,4 +28,4 @@ jobs:
           git push origin "$branch"
           gh pr create --base main --head "$branch" \
             --title "Draft broadcasts $(date -u +%F)" \
-            --body "Fill in each \`channel\` in the changed file, then merge. Valid keys are in \`data/channels.json\`."
+            --body "Fill in each \`channels\` list in the changed file, then merge. Valid keys are in \`data/channels.json\`."

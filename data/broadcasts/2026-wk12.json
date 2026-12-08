@@ -3,7 +3,7 @@
   "GB @ LAR":  {"channel": "netflix"},
   "CHI @ DET": {"channel": "sportv2"},
   "PHI @ DAL": {"channel": "sportv2"},
-  "KC @ BUF":  {"channel": "getv", "note": "also on SporTV 2"},
+  "KC @ BUF":  {"channels": ["getv", "sportv2"]},
   "DEN @ PIT": {"channel": "prime"},
   "ATL @ MIN": {"channel": "disney"},
   "NO @ CIN":  {"channel": "sportv2"},

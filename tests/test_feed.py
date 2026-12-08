@@ -15,6 +15,8 @@ def load(path):
 
 def check(value, schema, where="$"):
     """Covers only the JSON Schema keywords that games.schema.json uses."""
+    if "enum" in schema and value not in schema["enum"]:
+        raise AssertionError(f"{where}: expected one of {schema['enum']}")
     if "const" in schema and value != schema["const"]:
         raise AssertionError(f"{where}: expected {schema['const']}")
     if "type" in schema:
@@ -49,6 +51,48 @@ class FeedTests(unittest.TestCase):
                               {"KC @ BUF": {"channel": "disney", "override_url": "disneyplus://x"}})
         self.assertEqual(out["games"][1]["url"], "disneyplus://x")
 
+    def game(self, entry, date="2026-11-26T21:25Z"):
+        self.sb["events"] = [{"id": "1", "name": "A at B", "shortName": "A @ B", "date": date}]
+        out = feed.build_feed(self.sb, self.channels, {"A @ B": entry})
+        check(out, load("schema/games.schema.json"))
+        return out["games"][0]
+
+    def keys(self, game):
+        return game["channel"], [b["channel"] for b in game["secondary"]]
+
+    def test_channels_are_ranked_by_tier(self):
+        game = self.game({"channels": ["dazn", "sportv2", "getv", "globo"]})
+        self.assertEqual(self.keys(game), ("globo", ["getv", "sportv2", "dazn"]))
+
+    def test_same_tier_prefers_the_event_link(self):
+        game = self.game({"channels": ["sportv2", {"channel": "disney", "override_url": "disneyplus://x"}]})
+        self.assertEqual(self.keys(game), ("disney", ["sportv2"]))
+        self.assertEqual((game["url"], game["link"]), ("disneyplus://x", "event"))
+        self.assertEqual(game["secondary"][0]["link"], "app")
+
+    def test_same_tier_and_link_keeps_listed_order(self):
+        self.assertEqual(self.keys(self.game({"channels": ["disney", "sportv2"]})), ("disney", ["sportv2"]))
+        self.assertEqual(self.keys(self.game({"channels": ["sportv2", "disney"]})), ("sportv2", ["disney"]))
+
+    def test_redzone_is_secondary_on_sunday_games_before_the_night_one(self):
+        sunday_afternoon, sunday_night = "2026-11-29T21:25Z", "2026-11-30T01:20Z"
+        self.assertEqual(self.keys(self.game({"channel": "dazn"}, sunday_afternoon)), ("dazn", ["redzone"]))
+        self.assertEqual(self.keys(self.game({"channels": []}, sunday_afternoon)), (None, ["redzone"]))
+        self.assertEqual(self.keys(self.game({"channel": "dazn"}, sunday_night)), ("dazn", []))
+        self.assertEqual(self.keys(self.game({"channel": "dazn"})), ("dazn", []))  # Thursday
+        self.sb["season"]["type"] = 3
+        self.assertEqual(self.keys(self.game({"channel": "dazn"}, sunday_afternoon)), ("dazn", []))
+
+    def test_bad_channel_lists_are_reported(self):
+        errors = feed.check_broadcasts({
+            "A @ B": {"channels": ["getv", "typo"]},
+            "C @ D": {"channels": ["getv", "getv"]},
+            "E @ F": {"channels": "getv"},
+            "G @ H": {"channel": "getv", "channels": []},
+            "I @ J": {"channels": ["disney"], "override_url": "disneyplus://x"},
+        }, self.channels)
+        self.assertEqual(len(errors), 5)
+
     def test_bad_entries_are_reported(self):
         errors = feed.check_broadcasts({"A @ B": {"channel": "typo"}, "C @ D": {}}, self.channels)
         self.assertEqual(len(errors), 2)
@@ -62,7 +106,8 @@ class FeedTests(unittest.TestCase):
         merged, added = draft_week.draft(self.sb, {"KC @ BUF": {"channel": "getv"}})
         self.assertEqual(merged["KC @ BUF"], {"channel": "getv"})
         self.assertEqual(added, ["GB @ LAR"])
-        self.assertIsNone(merged["GB @ LAR"]["channel"])
+        self.assertEqual(merged["GB @ LAR"]["channels"], [])
+        self.assertEqual(feed.check_broadcasts(merged, self.channels), [])
 
     def test_playoffs_get_their_own_file_name(self):
         self.sb["season"]["type"] = 3

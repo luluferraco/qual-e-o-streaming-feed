@@ -12,7 +12,7 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "name", "shortName", "kickoffUTC", "kickoffBRT", "channel", "channelName", "resolver", "url", "note"],
+        "required": ["id", "name", "shortName", "kickoffUTC", "kickoffBRT", "channel", "channelName", "resolver", "url", "link", "secondary", "note"],
         "properties": {
           "id": {"type": "string"},
           "name": {"type": "string"},
@@ -23,6 +23,21 @@
           "channelName": {"type": ["string", "null"]},
           "resolver": {"type": ["object", "null"]},
           "url": {"type": ["string", "null"]},
+          "link": {"enum": ["event", "channel", "app", null]},
+          "secondary": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["channel", "channelName", "resolver", "url", "link"],
+              "properties": {
+                "channel": {"type": "string"},
+                "channelName": {"type": "string"},
+                "resolver": {"type": ["object", "null"]},
+                "url": {"type": "string"},
+                "link": {"enum": ["event", "channel", "app"]}
+              }
+            }
+          },
           "note": {"type": ["string", "null"]}
         }
       }

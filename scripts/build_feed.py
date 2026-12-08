@@ -4,11 +4,14 @@ Stdlib only. Usage: build_feed.py [--scoreboard sample.json]"""
 import json, sys, urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parent.parent
 ESPN = "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard"
 BRT = timezone(timedelta(hours=-3))  # Brazil has no DST
+EASTERN = ZoneInfo("America/New_York")
 SCHEMA_VERSION = 1
+LINK_RANK = {"event": 0, "channel": 1, "app": 2}
 
 
 def fetch_scoreboard(query=""):
@@ -32,33 +35,82 @@ def kickoff_utc(event):
     return datetime.fromisoformat(event["date"].replace("Z", "+00:00"))
 
 
+def listed_channels(entry):
+    """The entry's channels as [{"channel": key, "override_url": url}], from either form:
+    "channels": ["getv", {"channel": "disney", "override_url": "..."}]
+    "channel": "disney", "override_url": "..."        (single channel)"""
+    if "channels" in entry:
+        return [{"channel": c} if isinstance(c, str) else c for c in entry["channels"]]
+    return [entry] if entry.get("channel") else []
+
+
 def check_broadcasts(broadcasts, channels):
-    """A null channel means "not filled in yet" and is allowed."""
+    """A null channel or an empty list means "not filled in yet" and is allowed."""
     errors = []
     for key, entry in broadcasts.items():
         if key.startswith("_"):
             continue
-        if "channel" not in entry:
-            errors.append(f"{key}: missing 'channel'")
-        elif entry["channel"] is not None and entry["channel"] not in channels:
-            errors.append(f"{key}: unknown channel '{entry['channel']}'")
+        if ("channel" in entry) == ("channels" in entry):
+            errors.append(f"{key}: needs 'channels' (or 'channel'), not both")
+            continue
+        if "channels" in entry:
+            if "override_url" in entry:
+                errors.append(f"{key}: put 'override_url' inside the item in 'channels'")
+            if not isinstance(entry["channels"], list):
+                errors.append(f"{key}: 'channels' must be a list")
+                continue
+        seen = set()
+        for item in listed_channels(entry):
+            name = item.get("channel") if isinstance(item, dict) else None
+            if not isinstance(name, str) or name not in channels:
+                errors.append(f"{key}: unknown channel '{name or item}'")
+            elif name in seen:
+                errors.append(f"{key}: channel '{name}' listed twice")
+            else:
+                seen.add(name)
     return errors
+
+
+def auto_added(rule, sb, utc):
+    """RedZone: regular-season Sunday games, except Sunday Night Football."""
+    if rule != "sunday_before_night" or sb["season"].get("type") != 2:
+        return False
+    eastern = utc.astimezone(EASTERN)
+    return eastern.weekday() == 6 and eastern.hour < 19
+
+
+def broadcast(key, channels, override_url=None):
+    ch = channels[key]
+    exact = override_url or ch.get("resolver")
+    return {"channel": key, "channelName": ch["name"],
+            "url": override_url or ch["url"], "resolver": ch.get("resolver"),
+            "link": "event" if exact else ch.get("link", "app")}
+
+
+def rank(entry, sb, utc, channels):
+    """Return (primary or None, secondary list), best first: tier, then link quality, then listed order."""
+    found = [broadcast(i["channel"], channels, i.get("override_url")) for i in listed_channels(entry)]
+    listed = {b["channel"] for b in found}
+    found += [broadcast(k, channels) for k, ch in channels.items()
+              if k not in listed and auto_added(ch.get("autoAdd"), sb, utc)]
+    found.sort(key=lambda b: (channels[b["channel"]].get("secondaryOnly", False),
+                              channels[b["channel"]]["tier"], LINK_RANK[b["link"]]))
+    if found and not channels[found[0]["channel"]].get("secondaryOnly"):
+        return found[0], found[1:]
+    return None, found
 
 
 def build_feed(sb, channels, broadcasts):
     games = []
     for e in sb["events"]:
         b = broadcasts.get(e["shortName"]) or {}
-        key = b.get("channel")
-        ch = channels[key] if key else None
         utc = kickoff_utc(e)
+        primary, secondary = rank(b, sb, utc, channels)
         games.append({
             "id": e["id"], "name": e["name"], "shortName": e["shortName"],
             "kickoffUTC": utc.isoformat(), "kickoffBRT": utc.astimezone(BRT).isoformat(),
-            "channel": key,
-            "channelName": ch["name"] if ch else None,
-            "resolver": ch.get("resolver") if ch else None,
-            "url": (b.get("override_url") or ch["url"]) if ch else None,
+            **(primary or dict.fromkeys(("channel", "channelName", "url", "resolver", "link"))),
+            "secondary": secondary,
             "note": b.get("note"),
         })
     games.sort(key=lambda g: g["kickoffUTC"])

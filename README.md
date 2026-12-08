@@ -7,20 +7,34 @@ Personal project. Not affiliated with or endorsed by the NFL, any broadcaster or
 
 ## Weekly routine
 1. On Wednesday the "Weekly draft" workflow opens a PR with the games and kickoff times.
-2. Fill in each `channel` (keys from `data/channels.json`) in that PR, then merge.
+2. Fill in each `channels` list (keys from `data/channels.json`) in that PR, then merge.
 
 ## Files
-- `data/channels.json` – channel key -> name and deep link
+- `data/channels.json` – channel key -> name, tier and deep link
 - `data/broadcasts/<season>-wk<N>.json` (`-post<N>` for playoffs) – per game:
-  `{"channel": "...", "override_url": "...", "note": "..."}`
+  `{"channels": ["getv", {"channel": "disney", "override_url": "..."}], "note": "..."}`
 - `schema/games.schema.json` – shape of the output
-- `scripts/draft_week.py` – adds missing games with `channel: null`; never changes filled entries
+- `scripts/draft_week.py` – adds missing games with `channels: []`; never changes filled entries
 - `scripts/build_feed.py` – writes `public/games.json` (not committed)
 - `python3 -m unittest discover -s tests` – checks the scripts and every broadcasts file
 
 Schedule data comes from an unofficial ESPN endpoint. Raw responses, scores and live status are not stored here.
 
 Publishing with GitHub Pages is not set up yet; it needs this repo to be public.
+
+## Several channels per game
+List every Brazilian channel, in any order. A plain key uses the default link; use
+`{"channel": "...", "override_url": "..."}` for a link to that exact game. The single-channel form
+`{"channel": "...", "override_url": "..."}` still works.
+
+The build picks the primary one and keeps the rest in `secondary`, ordered by:
+1. `tier` in `data/channels.json`, lowest first: TV Globo (1), ge tv (2), SporTV / ESPN-Disney+ / Prime / Netflix (3), DAZN with Game Pass (4)
+2. link quality: a link to the exact game (`override_url` or a live resolver) before one that only opens the app
+3. the order you listed them
+
+`redzone` is `secondaryOnly` (never primary) and is added automatically to regular-season Sunday games,
+except Sunday Night Football (kickoff from 19:00 US Eastern). Its link only opens Disney+; a RedZone link is not tested yet.
+The `globo` link has not been tested on an Apple TV either.
 
 ## Link rules (tested on a real Apple TV, tvOS)
 - Disney+ per game: `"override_url": "disneyplus://www.disneyplus.com/browse/entity-<uuid>"` (paste the iOS share link, swap `https://` for `disneyplus://`). Without it the game falls back to `disneyplus://` (opens the app only). Netflix is app-only (`nflx://` title links just open the app); same override mechanism if that changes.
