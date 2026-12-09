@@ -72,11 +72,12 @@ def check_broadcasts(broadcasts, channels):
 
 
 def auto_added(rule, sb, utc):
-    """RedZone: regular-season Sunday games, except Sunday Night Football."""
-    if rule != "sunday_before_night" or sb["season"].get("type") != 2:
+    """RedZone: regular-season Sunday afternoon games (kickoff from 13:00, before 19:00 US Eastern).
+    Sunday Night Football and the early international games are not on it."""
+    if rule != "sunday_afternoon" or sb["season"].get("type") != 2:
         return False
     eastern = utc.astimezone(EASTERN)
-    return eastern.weekday() == 6 and eastern.hour < 19
+    return eastern.weekday() == 6 and 13 <= eastern.hour < 19
 
 
 def broadcast(key, channels, override_url=None):
@@ -111,6 +112,8 @@ def build_feed(sb, channels, broadcasts):
             "kickoffUTC": utc.isoformat(), "kickoffBRT": utc.astimezone(BRT).isoformat(),
             **(primary or dict.fromkeys(("channel", "channelName", "url", "resolver", "link"))),
             "secondary": secondary,
+            "onRedZone": any(c["channel"] == "redzone"
+                             for c in ([primary] if primary else []) + secondary),
             "note": b.get("note"),
         })
     games.sort(key=lambda g: g["kickoffUTC"])

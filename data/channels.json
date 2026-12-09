@@ -10,5 +10,5 @@
   "netflix": {"name": "Netflix",          "tier": 3, "url": "https://www.netflix.com/"},
   "dazn":    {"name": "DAZN",             "tier": 4, "url": "https://www.dazn.com/"},
   "redzone": {"name": "RedZone (Disney+)", "tier": 3, "url": "disneyplus://",
-              "secondaryOnly": true, "autoAdd": "sunday_before_night"}
+              "secondaryOnly": true, "autoAdd": "sunday_afternoon"}
 }

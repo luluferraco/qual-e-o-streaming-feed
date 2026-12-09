@@ -38,8 +38,9 @@ The build picks the primary one and keeps the rest in `secondary`, ordered by:
 2. link quality: a link to the exact game (`override_url` or a live resolver) before one that only opens the app
 3. the order you listed them
 
-`redzone` is `secondaryOnly` (never primary) and is added automatically to regular-season Sunday games,
-except Sunday Night Football (kickoff from 19:00 US Eastern). Its link only opens Disney+; a RedZone link is not tested yet.
+`redzone` is `secondaryOnly` (never primary) and is added automatically to regular-season Sunday afternoon
+games (kickoff from 13:00 and before 19:00 US Eastern), so not to Sunday Night Football or the early
+international games. Those games also have `"onRedZone": true` in `games.json`. Its link only opens Disney+; a RedZone link is not tested yet.
 The `globo` link has not been tested on an Apple TV either.
 
 ## Link rules (tested on a real Apple TV, tvOS)
