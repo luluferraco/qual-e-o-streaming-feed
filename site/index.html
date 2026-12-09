@@ -56,7 +56,7 @@
 
   /* Schedule */
   .day > h2 { position: sticky; top: 0; z-index: 4; background: var(--bar); color: var(--bar-ink); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; padding: 7px 16px; }
-  .note-line { display: block; padding: 9px 16px 9px 70px; font-size: 12px; color: var(--dim); border-bottom: 1px solid var(--line); }
+  .note-line { display: block; padding: 9px 16px 9px 70px; font-size: 12px; color: var(--dim); text-decoration: underline; border-bottom: 1px solid var(--line); }
   .slot { display: flex; border-bottom: 1px solid var(--line); }
   .time { width: 70px; padding: 12px 0 0 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
   .slot ul { flex: 1; min-width: 0; }
@@ -144,7 +144,10 @@ function webURL(b) {
   return WEB[b.channel];
 }
 
-function link(b, className = "", name = b.channelName.replace(" (YouTube)", "")) {
+// Short channel name for the list.
+const label = b => b.channel === "redzone" ? "RedZone" : b.channelName.replace(" (YouTube)", "");
+
+function link(b, className = "", name = label(b)) {
   const url = webURL(b);
   return url ? `<a class="${className}" href="${esc(url)}" target="_blank" rel="noopener">${esc(name)}</a>`
              : `<span class="${className}">${esc(name)}</span>`;
@@ -160,7 +163,7 @@ function parse(game) {
     ...game, away, home, redzone,
     date: new Date(game.kickoffUTC),
     title: `${nickname(names[0], away)} @ ${nickname(names[1] || "", home)}`,
-    others: game.secondary.filter(s => s.channel !== "redzone"),
+    others: game.secondary,
   };
 }
 
@@ -176,7 +179,7 @@ function row(game) {
 
 function hero(game, live) {
   const chips = game.channel
-    ? link(game, "chip main", game.channelName) + freeBadge(game) + game.others.map(o => link(o, "alt", `+ ${o.channelName}`)).join("")
+    ? link(game, "chip main", game.channelName) + freeBadge(game) + game.others.map(o => link(o, "alt", `+ ${label(o)}`)).join("")
     : '<span class="alt">Canal a confirmar</span>';
   return `<div class="hero">
     <div class="cover" aria-hidden="true" style="background:${color(game.home)}"><i style="background:${color(game.away)}"></i><b>${esc(game.away)}</b><b>${esc(game.home)}</b></div>
