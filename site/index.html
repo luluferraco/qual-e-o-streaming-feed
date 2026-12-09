@@ -4,7 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Onde assistir aos jogos da semana no Brasil, com horários de Brasília.">
-<title>Qual é o streaming?</title>
+<title>Passaí · Futebol Americano na TV</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://luluferraco.github.io/qual-e-o-streaming-feed/">
+<meta property="og:title" content="Passaí · Futebol Americano na TV">
+<meta property="og:description" content="Onde assistir aos jogos da semana no Brasil, com horários de Brasília.">
+<meta property="og:image" content="https://luluferraco.github.io/qual-e-o-streaming-feed/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
 <style>
   :root {
     color-scheme: light dark;
@@ -113,9 +122,13 @@
   :root {
     color-scheme: light dark;
     --outside: #e9edf6; --bg: #e9edf6; --ink: #0c1020; --dim: #4c5570; --line: #0c102014;
-    --glass: linear-gradient(160deg, #ffffffb8, #ffffff73 45%, #ffffff8c);
+    --glass: linear-gradient(160deg, #ffffff9e, #ffffff52 45%, #ffffff70);
+    --glow-1: color-mix(in srgb, var(--away) 50%, #a855f7);
+    --glow-2: color-mix(in srgb, var(--home) 20%, #22b8f0);
+    --glow-3: color-mix(in srgb, var(--away) 25%, #ff5fae);
+    --glow-4: #3f6bff;
     --rim: #ffffffe6; --rim-low: #ffffff80; --shade: 0 10px 30px #1b274a1f, 0 2px 6px #1b274a14;
-    --lens: #ffffffb3; --pill: #ffffffa6; --blob: .42; --ring: #00000026;
+    --lens: #ffffffb3; --pill: #ffffffa6; --blob: .68; --ring: #00000026;
     --free: #0d5f27; --free-bg: #b9efc8b3; --live: #e0202c;
     --away: #4F2683; --home: #002244;
   }
@@ -123,6 +136,10 @@
     :root {
       --outside: #06070c; --bg: #06070c; --ink: #fff; --dim: #b4bcd2; --line: #ffffff14;
       --glass: linear-gradient(160deg, #ffffff1f, #ffffff0a 45%, #ffffff12);
+      --glow-1: color-mix(in srgb, var(--away) 75%, #7aa2ff);
+      --glow-2: color-mix(in srgb, var(--home) 65%, #35c6ff);
+      --glow-3: color-mix(in srgb, var(--away) 55%, #ff7ac8);
+      --glow-4: #2f6bff;
       --rim: #ffffff52; --rim-low: #ffffff1a; --shade: 0 14px 40px #0009, 0 2px 8px #0006;
       --lens: #ffffff1c; --pill: #ffffff1a; --blob: .75; --ring: #ffffff66;
       --free: #a5f2bd; --free-bg: #1f9d4a40; --live: #ff5a61;
@@ -133,10 +150,10 @@
   body::before {
     content: ""; position: fixed; inset: -10%; z-index: -1; opacity: var(--blob); filter: blur(50px);
     background:
-      radial-gradient(38% 30% at 12% 12%, color-mix(in srgb, var(--away) 75%, #7aa2ff), transparent 70%),
-      radial-gradient(40% 32% at 92% 28%, color-mix(in srgb, var(--home) 65%, #35c6ff), transparent 70%),
-      radial-gradient(45% 35% at 20% 78%, color-mix(in srgb, var(--away) 55%, #ff7ac8), transparent 70%),
-      radial-gradient(40% 30% at 85% 92%, #2f6bff, transparent 70%);
+      radial-gradient(38% 30% at 12% 12%, var(--glow-1), transparent 70%),
+      radial-gradient(40% 32% at 92% 28%, var(--glow-2), transparent 70%),
+      radial-gradient(45% 35% at 20% 78%, var(--glow-3), transparent 70%),
+      radial-gradient(40% 30% at 85% 92%, var(--glow-4), transparent 70%);
   }
   .page { background: none; }
   header { padding-top: 26px; }
@@ -238,13 +255,14 @@
   }
 
   /* Computers: the page itself doesn't scroll, only the week's games on the right. */
-  @media (min-width: 900px) and (min-height: 560px) {
+  @media (min-width: 900px) and (min-height: 640px) {
     .page { height: 100vh; height: 100dvh; min-height: 0; display: flex; flex-direction: column; }
     header, footer { flex: none; }
     header { padding-bottom: 12px; }
     main { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+    .top.single { position: static; padding-top: 12px; }
     /* The side padding leaves room for the cards' shadows inside the scrolling areas. */
-    .top.single, .top.many, .schedule { position: static; max-height: none; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; margin: 0 -12px; padding: 12px 12px 4px; border-radius: 0; }
+    .top.many, .schedule { position: static; max-height: none; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; margin: 0 -32px; padding: 12px 32px 24px; border-radius: 0; }
     footer { padding-top: 12px; padding-bottom: 14px; }
   }
 
@@ -265,12 +283,17 @@
     .one-live footer { display: none; }
     .one-live .inner-foot { display: block; color: var(--dim); font-size: 12px; text-align: center; padding: 8px 24px calc(24px + env(safe-area-inset-bottom)); }
   }
+
+  h1 { line-height: 0; margin-bottom: 8px; }
+  h1 img { height: 56px; width: auto; max-width: 100%; }
+  @media (max-width: 899px) and (min-height: 560px) { .one-live h1 img { height: 46px; } }
+  @media (min-width: 900px) { h1 img { height: 68px; } }
 </style>
 </head>
 <body>
 <div id="pin"></div>
 <div class="page">
-  <header><h1>Qual é o streaming?</h1><p id="week">Onde assistir aos jogos · horários de Brasília</p></header>
+  <header><h1><picture><source srcset="header-dark.svg" media="(prefers-color-scheme: dark)"><img src="header-light.svg" alt="Passaí: Futebol Americano na TV" height="56"></picture></h1><p id="week">Onde assistir aos jogos · horários de Brasília</p></header>
   <main id="games"><p class="message">Carregando…</p></main>
   <footer>Horários de Brasília. “Ao vivo” é estimado pelo horário de início. Projeto pessoal, sem vínculo com a NFL, emissoras ou serviços de streaming.</footer>
 </div>
