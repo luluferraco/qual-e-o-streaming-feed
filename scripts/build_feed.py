@@ -112,8 +112,6 @@ def build_feed(sb, channels, broadcasts):
             "kickoffUTC": utc.isoformat(), "kickoffBRT": utc.astimezone(BRT).isoformat(),
             **(primary or dict.fromkeys(("channel", "channelName", "url", "resolver", "link"))),
             "secondary": secondary,
-            "onRedZone": any(c["channel"] == "redzone"
-                             for c in ([primary] if primary else []) + secondary),
             "note": b.get("note"),
         })
     games.sort(key=lambda g: g["kickoffUTC"])

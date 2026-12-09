@@ -12,7 +12,7 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "name", "shortName", "kickoffUTC", "kickoffBRT", "channel", "channelName", "resolver", "url", "link", "secondary", "onRedZone", "note"],
+        "required": ["id", "name", "shortName", "kickoffUTC", "kickoffBRT", "channel", "channelName", "resolver", "url", "link", "secondary", "note"],
         "properties": {
           "id": {"type": "string"},
           "name": {"type": "string"},
@@ -38,7 +38,6 @@
               }
             }
           },
-          "onRedZone": {"type": "boolean"},
           "note": {"type": ["string", "null"]}
         }
       }

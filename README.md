@@ -40,7 +40,8 @@ The build picks the primary one and keeps the rest in `secondary`, ordered by:
 
 `redzone` is `secondaryOnly` (never primary) and is added automatically to regular-season Sunday afternoon
 games (kickoff from 13:00 and before 19:00 US Eastern), so not to Sunday Night Football or the early
-international games. Those games also have `"onRedZone": true` in `games.json`. Its link only opens Disney+; a RedZone link is not tested yet.
+international games. On those games it
+is listed in `secondary`, like any other extra channel. Its link only opens Disney+; a RedZone link is not tested yet.
 The `globo` link has not been tested on an Apple TV either.
 
 ## Link rules (tested on a real Apple TV, tvOS)

@@ -6,7 +6,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import build_feed as feed
 import draft_week
 
-TYPES = {"string": str, "integer": int, "object": dict, "array": list, "boolean": bool, "null": type(None)}
+TYPES = {"string": str, "integer": int, "object": dict, "array": list, "null": type(None)}
 
 
 def load(path):
@@ -82,10 +82,8 @@ class FeedTests(unittest.TestCase):
         self.assertEqual(self.keys(self.game({"channel": "dazn"})), ("dazn", []))  # Thursday
         london_morning = "2026-11-29T14:30Z"  # 09:30 US Eastern
         self.assertEqual(self.keys(self.game({"channel": "dazn"}, london_morning)), ("dazn", []))
-        self.assertTrue(self.game({"channel": "dazn"}, sunday_afternoon)["onRedZone"])
-        self.assertTrue(self.game({"channels": []}, "2026-11-29T18:00Z")["onRedZone"])  # 13:00 US Eastern
-        self.assertFalse(self.game({"channel": "dazn"}, sunday_night)["onRedZone"])
-        self.assertFalse(self.game({"channel": "dazn"}, london_morning)["onRedZone"])
+        early_window = "2026-11-29T18:00Z"  # 13:00 US Eastern
+        self.assertEqual(self.keys(self.game({"channel": "dazn"}, early_window)), ("dazn", ["redzone"]))
         self.sb["season"]["type"] = 3
         self.assertEqual(self.keys(self.game({"channel": "dazn"}, sunday_afternoon)), ("dazn", []))
 
