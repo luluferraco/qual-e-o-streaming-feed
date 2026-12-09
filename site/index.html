@@ -236,6 +236,35 @@
     /* Computers: a long live list stays put and scrolls by itself if it is taller than the window. */
     .top.many { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; scrollbar-width: none; border-radius: 26px; }
   }
+
+  /* Computers: the page itself doesn't scroll, only the week's games on the right. */
+  @media (min-width: 900px) and (min-height: 560px) {
+    .page { height: 100vh; height: 100dvh; min-height: 0; display: flex; flex-direction: column; }
+    header, footer { flex: none; }
+    header { padding-bottom: 12px; }
+    main { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+    /* The side padding leaves room for the cards' shadows inside the scrolling areas. */
+    .top.single, .top.many, .schedule { position: static; max-height: none; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; margin: 0 -12px; padding: 12px 12px 4px; border-radius: 0; }
+    footer { padding-top: 12px; padding-bottom: 14px; }
+  }
+
+  /* Phones with exactly one live game: the title and that game stay put, the rest of the week scrolls. */
+  .inner-foot { display: none; }
+  @media (max-width: 899px) and (min-height: 560px) {
+    .one-live .page { height: 100vh; height: 100dvh; min-height: 0; display: flex; flex-direction: column; }
+    .one-live header { flex: none; padding-top: 16px; padding-bottom: 10px; }
+    .one-live main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    .one-live .top { flex: none; }
+    .one-live .top > :last-child { margin-bottom: 10px; }
+    .one-live .schedule { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-top: 2px; }
+    /* A shorter card leaves more room for the list. */
+    .one-live .cover { height: 86px; }
+    .one-live .cover b { font-size: 40px; }
+    .one-live .cover::before { width: 40px; height: 40px; margin: -20px; font-size: 18px; }
+    .one-live .info { padding: 10px 14px 12px; }
+    .one-live footer { display: none; }
+    .one-live .inner-foot { display: block; color: var(--dim); font-size: 12px; text-align: center; padding: 8px 24px calc(24px + env(safe-area-inset-bottom)); }
+  }
 </style>
 </head>
 <body>
@@ -327,6 +356,7 @@ function render(games, now) {
   const live = games.filter(g => g.date <= now && !over(g)).sort((a, b) => b.date - a.date || isFree(b) - isFree(a));
   const upcoming = games.filter(g => g.date > now).sort((a, b) => a.date - b.date || isFree(b) - isFree(a));
   let html = "", shown = [], single = true;
+  document.body.classList.toggle("one-live", live.length === 1);
   const featured = live[0] || upcoming[0];
   if (featured) {
     document.documentElement.style.setProperty("--away", color(featured.away));
@@ -370,7 +400,8 @@ function render(games, now) {
     }
     html += "</section>";
   }
-  return html + "</div>";
+  // A copy of the footer for the layout where only this list scrolls.
+  return html + `<p class="inner-foot">${esc(document.querySelector("footer").textContent)}</p></div>`;
 }
 
 function pinned(games, now) {
@@ -399,7 +430,9 @@ function draw() {
   const html = render(games, Date.now());
   // Only touch the page when something changed, so focus and selection survive.
   if (html === drawn) return;
+  const scrolled = main.querySelector(".schedule")?.scrollTop;
   main.innerHTML = drawn = html;
+  if (scrolled) main.querySelector(".schedule").scrollTop = scrolled;
   pin.innerHTML = pinned(games, Date.now());
   placePin();
 }
