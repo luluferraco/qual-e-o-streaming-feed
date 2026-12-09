@@ -1,6 +1,7 @@
 name: Weekly draft
 on:
-  schedule: [{cron: "0 12 * * 3"}]   # Wednesdays 09:00 in Brazil
+  # Backup for the private "Schedule from X" workflow, which runs at 10:30 in Brazil.
+  schedule: [{cron: "30 14 * * 3"}]   # Wednesdays 11:30 in Brazil
   workflow_dispatch:
 permissions: {contents: write, pull-requests: write}
 concurrency: {group: weekly-draft}
@@ -11,7 +12,15 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
+      - name: Stop if a draft PR is already open
+        id: open
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          count=$(gh pr list --state open --json headRefName --jq '[.[] | select(.headRefName | startswith("draft/"))] | length')
+          echo "count=$count" >> "$GITHUB_OUTPUT"
       - run: python scripts/draft_week.py
+        if: steps.open.outputs.count == '0'
       # Tests run here because PRs opened with GITHUB_TOKEN do not trigger other workflows.
       - run: python -m unittest discover -s tests -v
       - name: Open a PR if there are new games
