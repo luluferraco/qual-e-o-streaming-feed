@@ -51,12 +51,11 @@
   .box h2 { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; padding: 10px 12px; }
   .box ul { border-top: 1px solid var(--line); }
   .box li { padding-left: 12px; padding-right: 12px; }
-  .box + .day { margin-top: 20px; }
   .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--live); margin-right: 6px; }
   .redzone { display: flex; justify-content: space-between; gap: 8px; background: #4a1d24; color: #fff; padding: 12px; font-size: 13px; font-weight: 700; }
 
   /* Schedule */
-  .day > h2 { position: sticky; top: 0; z-index: 2; background: var(--bar); color: var(--bar-ink); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; padding: 7px 16px; }
+  .day > h2 { position: sticky; top: 0; z-index: 4; background: var(--bar); color: var(--bar-ink); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; padding: 7px 16px; }
   .note-line { display: block; padding: 9px 16px 9px 70px; font-size: 12px; color: var(--dim); border-bottom: 1px solid var(--line); }
   .slot { display: flex; border-bottom: 1px solid var(--line); }
   .time { width: 70px; padding: 12px 0 0 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
@@ -73,7 +72,42 @@
   .free { display: inline-block; background: var(--free-bg); color: var(--free); font-size: 10px; font-weight: 800; letter-spacing: .04em; border-radius: 99px; padding: 2px 7px; vertical-align: 1px; }
   .done { opacity: .5; }
 
+  /* The main channel's link stretches over the whole row or card; other channels sit above it. */
+  li, .hero { position: relative; }
+  .main::after { content: ""; position: absolute; inset: 0; z-index: 2; }
+  .channels small a, a.alt { position: relative; z-index: 3; }
+  .channels small a { display: inline-block; padding: 4px 0; text-decoration: underline; }
+  a.alt { text-decoration: underline; }
+  .main:focus-visible { outline: none; }
+  .main:focus-visible::after { outline: 2px solid var(--ink); outline-offset: -3px; border-radius: inherit; }
+  .hero { transition: box-shadow .15s; }
+  .hero:has(.main:hover) { box-shadow: 0 4px 20px #0006; }
+  li:has(.main:hover) { background: var(--line); }
+
   footer { color: var(--dim); font-size: 12px; padding: 20px 16px calc(28px + env(safe-area-inset-bottom)); }
+  .top > :last-child { margin-bottom: 20px; }
+
+  /* Wide screens: the next or live games on the left, the rest of the week on the right. */
+  @media (min-width: 900px) {
+    body { background: var(--bg); }
+    .page { max-width: 72rem; padding-left: 32px; padding-right: 32px; }
+    header { padding: 32px 0 24px; }
+    h1 { font-size: 36px; }
+    header p { font-size: 15px; }
+    main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+    .top > * { margin-left: 0; margin-right: 0; }
+    .top > .message { padding-left: 0; }
+    .top.single { position: sticky; top: 24px; }
+    .cover { height: 260px; }
+    .cover b { font-size: 88px; }
+    .info { padding: 16px 20px 20px; }
+    .info h2 { font-size: 26px; }
+    .when { font-size: 15px; }
+    .chip, .alt { font-size: 15px; }
+    .schedule { border: 1px solid var(--line); border-radius: 14px; overflow: clip; }
+    .slot:last-child { border-bottom: 0; }
+    footer { padding-left: 0; padding-right: 0; }
+  }
 </style>
 </head>
 <body>
@@ -133,7 +167,7 @@ function parse(game) {
 function row(game) {
   const others = game.others.map(o => link(o)).join(", ");
   const channels = game.channel
-    ? `${link(game)}${freeBadge(game)}${others ? `<small>+ ${others}</small>` : ""}`
+    ? `${link(game, "main")}${freeBadge(game)}${others ? `<small>+ ${others}</small>` : ""}`
     : "<small>A confirmar</small>";
   return `<li><span class="colors"><i style="background:${color(game.away)}"></i><i style="background:${color(game.home)}"></i></span>
     <span class="match">${esc(game.title)}${game.note ? `<small>${esc(game.note)}</small>` : ""}</span>
@@ -142,7 +176,7 @@ function row(game) {
 
 function hero(game, live) {
   const chips = game.channel
-    ? link(game, "chip", game.channelName) + freeBadge(game) + game.others.map(o => link(o, "alt", `+ ${o.channelName}`)).join("")
+    ? link(game, "chip main", game.channelName) + freeBadge(game) + game.others.map(o => link(o, "alt", `+ ${o.channelName}`)).join("")
     : '<span class="alt">Canal a confirmar</span>';
   return `<div class="hero">
     <div class="cover" aria-hidden="true" style="background:${color(game.home)}"><i style="background:${color(game.away)}"></i><b>${esc(game.away)}</b><b>${esc(game.home)}</b></div>
@@ -160,9 +194,10 @@ function render(games, now) {
   // Most recent kickoff first, then free games.
   const live = games.filter(g => g.date <= now && !over(g)).sort((a, b) => b.date - a.date || isFree(b) - isFree(a));
   const upcoming = games.filter(g => g.date > now).sort((a, b) => a.date - b.date || isFree(b) - isFree(a));
-  let html = "", shown = [];
+  let html = "", shown = [], single = true;
 
   if (live.length > 1) {
+    single = false;
     const redzone = live.find(g => g.redzone)?.redzone;
     const next = upcoming.filter(g => +g.date === +upcoming[0].date);
     html += `<section class="box live"><h2><span class="dot"></span>Ao vivo agora · ${live.length} jogos</h2>
@@ -177,6 +212,9 @@ function render(games, now) {
   } else {
     html += '<p class="message">Os jogos desta semana já terminaram.</p>';
   }
+
+  // A single card stays in view while scrolling; a long live list scrolls with the page.
+  html = `<div class="top ${single ? "single" : ""}">${html}</div><div class="schedule">`;
 
   // Days that are completely over go to the bottom.
   const days = [...group(games.filter(g => !shown.includes(g)), g => longDay(g.date))]
@@ -195,7 +233,7 @@ function render(games, now) {
     }
     html += "</section>";
   }
-  return html;
+  return html + "</div>";
 }
 
 const main = document.getElementById("games");
