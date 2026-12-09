@@ -4,6 +4,7 @@
               "resolver": {"type": "youtube_live", "channelHandle": "@getv", "channelId": "UCgCKagVhzGnZcuP9bSMgMCg",
                            "openTemplate": "youtube://www.youtube.com/watch?v={videoId}"}},
   "sportv2": {"name": "SporTV 2",         "tier": 3, "url": "https://globoplay.globo.com/sportv-2/ao-vivo/7339117/"},
+  "sportv3": {"name": "SporTV 3",         "tier": 3, "url": "https://globoplay.globo.com/"},
   "disney":  {"name": "ESPN / Disney+",   "tier": 3, "url": "disneyplus://"},
   "prime":   {"name": "Prime Video",      "tier": 3, "url": "aiv://"},
   "netflix": {"name": "Netflix",          "tier": 3, "url": "https://www.netflix.com/"},
