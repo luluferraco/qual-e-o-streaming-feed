@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qual é o streaming?</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.4 system-ui, sans-serif; max-width: 40rem; margin: 0 auto; padding: 1.5rem 1rem; }
+  h1 { font-size: 1.6rem; margin-bottom: 0; }
+  h2 { font-size: 1rem; margin: 1.5rem 0 .25rem; }
+  li { display: flex; gap: .75rem; padding: .5rem 0; border-bottom: 1px solid #8884; }
+  ul { list-style: none; padding: 0; margin: 0; }
+  time { font-variant-numeric: tabular-nums; }
+  .channels { margin-left: auto; text-align: right; }
+  small { opacity: .7; }
+</style>
+</head>
+<body>
+<h1>Qual é o streaming?</h1>
+<p id="week">Carregando…</p>
+<main id="games"></main>
+<p><small>Horários de Brasília. Projeto pessoal, sem vínculo com a NFL, emissoras ou serviços de streaming.</small></p>
+<script>
+const zone = "America/Sao_Paulo";
+const day = new Intl.DateTimeFormat("pt-BR", {timeZone: zone, weekday: "long", day: "numeric", month: "long"});
+const hour = new Intl.DateTimeFormat("pt-BR", {timeZone: zone, hour: "2-digit", minute: "2-digit"});
+function add(parent, tag, text) {
+  const el = document.createElement(tag);
+  if (text) el.textContent = text;
+  return parent.appendChild(el);
+}
+fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(feed => {
+  document.getElementById("week").textContent = `Semana ${feed.week}`;
+  const main = document.getElementById("games");
+  let last, list;
+  for (const game of feed.games) {
+    const kickoff = new Date(game.kickoffUTC);
+    const label = day.format(kickoff);
+    if (label !== last) { add(main, "h2", label); list = add(main, "ul"); last = label; }
+    const row = add(list, "li");
+    add(row, "time", hour.format(kickoff));
+    add(row, "span", game.shortName);
+    const names = [game.channelName, ...game.secondary.map(s => s.channelName)].filter(Boolean);
+    add(row, "span", names.join(", ") || "A confirmar").className = "channels";
+  }
+}).catch(() => { document.getElementById("week").textContent = "Não foi possível carregar os jogos."; });
+</script>
+</body>
+</html>

@@ -16,11 +16,17 @@ Personal project. Not affiliated with or endorsed by the NFL, any broadcaster or
 - `schema/games.schema.json` – shape of the output
 - `scripts/draft_week.py` – adds missing games with `channels: []`; never changes filled entries
 - `scripts/build_feed.py` – writes `public/games.json` (not committed)
+- `site/index.html` – the public page listing the week's games
 - `python3 -m unittest discover -s tests` – checks the scripts and every broadcasts file
 
 Schedule data comes from an unofficial ESPN endpoint. Raw responses, scores and live status are not stored here.
 
-Publishing with GitHub Pages is not set up yet; it needs this repo to be public.
+## Published feed
+- Data for the apps: https://luluferraco.github.io/qual-e-o-streaming-feed/games.json
+- Page for people: https://luluferraco.github.io/qual-e-o-streaming-feed/
+
+The "Publish" workflow rebuilds both on every push to `main` (so merging the weekly PR publishes it)
+and every 6 hours. The shape of `games.json` is described in `schema/games.schema.json`.
 
 ## Several channels per game
 List every Brazilian channel, in any order. A plain key uses the default link; use
