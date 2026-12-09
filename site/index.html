@@ -3,48 +3,229 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Onde assistir aos jogos da semana no Brasil, com horários de Brasília.">
 <title>Qual é o streaming?</title>
 <style>
-  :root { color-scheme: light dark; }
-  body { font: 16px/1.4 system-ui, sans-serif; max-width: 40rem; margin: 0 auto; padding: 1.5rem 1rem; }
-  h1 { font-size: 1.6rem; margin-bottom: 0; }
-  h2 { font-size: 1rem; margin: 1.5rem 0 .25rem; }
-  li { display: flex; gap: .75rem; padding: .5rem 0; border-bottom: 1px solid #8884; }
-  ul { list-style: none; padding: 0; margin: 0; }
-  time { font-variant-numeric: tabular-nums; }
-  .channels { margin-left: auto; text-align: right; }
-  small { opacity: .7; }
+  :root {
+    color-scheme: light dark;
+    --outside: #e6e8ee; --bg: #fff; --card: #fff; --ink: #10131a; --dim: #5b6374; --line: #0000001a;
+    --bar: #10131a; --bar-ink: #fff; --ring: #0000001a; --free: #146c2e; --free-bg: #d9f2df; --live: #d81f28;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --outside: #07080b; --bg: #101216; --card: #1b202c; --ink: #fff; --dim: #aeb6c6; --line: #ffffff1f;
+      --bar: #262c3a; --bar-ink: #fff; --ring: #ffffff59; --free: #8fe3a8; --free-bg: #173d27; --live: #ff5a61;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font: 15px/1.35 system-ui, -apple-system, sans-serif; background: var(--outside); color: var(--ink); }
+  .page { max-width: 34rem; margin: 0 auto; min-height: 100vh; background: var(--bg); padding-top: env(safe-area-inset-top); }
+  a { color: inherit; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+  ul { list-style: none; }
+
+  header { padding: 20px 16px 14px; }
+  h1 { font-size: 26px; font-weight: 900; letter-spacing: -.03em; }
+  header p, .message { color: var(--dim); font-size: 13px; }
+  .message { padding: 0 16px 20px; }
+
+  /* Next game, or the only live one */
+  .hero { margin: 0 16px 20px; border-radius: 16px; overflow: hidden; background: var(--card); box-shadow: 0 2px 10px #0003; }
+  .cover { position: relative; display: flex; height: 150px; color: #fff; }
+  .cover i { position: absolute; inset: 0; clip-path: polygon(0 0, 55% 0, 45% 100%, 0 100%); }
+  .cover::after { content: ""; position: absolute; inset: 0; background: #ffffffd9; clip-path: polygon(55% 0, 56.2% 0, 46.2% 100%, 45% 100%); }
+  .cover b { position: relative; z-index: 1; flex: 1; display: grid; place-items: center; font-size: 54px; font-weight: 900; font-style: italic; text-shadow: 0 2px 8px #0008; }
+  .info { padding: 10px 14px 13px; }
+  .label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--dim); }
+  .label.on { color: var(--live); }
+  .info h2 { font-size: 18px; font-weight: 800; }
+  .when { color: var(--dim); font-size: 13px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 9px; }
+  .chip { background: var(--ink); color: var(--card); font-weight: 700; font-size: 13px; padding: 7px 12px; border-radius: 8px; }
+  .alt { color: var(--dim); font-size: 13px; padding: 7px 0; }
+
+  /* Several live games, and the slot after them */
+  .box { margin: 0 16px 14px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--card); }
+  .box.live { border: 2px solid var(--live); }
+  .box h2 { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; padding: 10px 12px; }
+  .box ul { border-top: 1px solid var(--line); }
+  .box li { padding-left: 12px; padding-right: 12px; }
+  .box + .day { margin-top: 20px; }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--live); margin-right: 6px; }
+  .redzone { display: flex; justify-content: space-between; gap: 8px; background: #4a1d24; color: #fff; padding: 12px; font-size: 13px; font-weight: 700; }
+
+  /* Schedule */
+  .day > h2 { position: sticky; top: 0; z-index: 2; background: var(--bar); color: var(--bar-ink); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; padding: 7px 16px; }
+  .note-line { display: block; padding: 9px 16px 9px 70px; font-size: 12px; color: var(--dim); border-bottom: 1px solid var(--line); }
+  .slot { display: flex; border-bottom: 1px solid var(--line); }
+  .time { width: 70px; padding: 12px 0 0 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .slot ul { flex: 1; min-width: 0; }
+  .slot li { padding-right: 16px; }
+  li { display: flex; align-items: center; gap: 8px; padding-top: 8px; padding-bottom: 8px; min-height: 44px; }
+  li + li { border-top: 1px solid var(--line); }
+  .colors { display: flex; flex-direction: column; gap: 2px; }
+  .colors i { width: 5px; height: 11px; border-radius: 2px; box-shadow: 0 0 0 1px var(--ring); }
+  .match { font-weight: 600; font-size: 14px; min-width: 0; }
+  .match small { display: block; color: var(--dim); font-weight: 400; font-size: 11px; }
+  .channels { margin-left: auto; text-align: right; font-size: 13px; font-weight: 700; flex: none; max-width: 55%; }
+  .channels small { display: block; color: var(--dim); font-weight: 400; font-size: 11px; padding-top: 2px; }
+  .free { display: inline-block; background: var(--free-bg); color: var(--free); font-size: 10px; font-weight: 800; letter-spacing: .04em; border-radius: 99px; padding: 2px 7px; vertical-align: 1px; }
+  .done { opacity: .5; }
+
+  footer { color: var(--dim); font-size: 12px; padding: 20px 16px calc(28px + env(safe-area-inset-bottom)); }
 </style>
 </head>
 <body>
-<h1>Qual é o streaming?</h1>
-<p id="week">Carregando…</p>
-<main id="games"></main>
-<p><small>Horários de Brasília. Projeto pessoal, sem vínculo com a NFL, emissoras ou serviços de streaming.</small></p>
+<div class="page">
+  <header><h1>Qual é o streaming?</h1><p id="week">Onde assistir aos jogos · horários de Brasília</p></header>
+  <main id="games"><p class="message">Carregando…</p></main>
+  <footer>Horários de Brasília. “Ao vivo” é estimado pelo horário de início. Projeto pessoal, sem vínculo com a NFL, emissoras ou serviços de streaming.</footer>
+</div>
 <script>
-const zone = "America/Sao_Paulo";
-const day = new Intl.DateTimeFormat("pt-BR", {timeZone: zone, weekday: "long", day: "numeric", month: "long"});
-const hour = new Intl.DateTimeFormat("pt-BR", {timeZone: zone, hour: "2-digit", minute: "2-digit"});
-function add(parent, tag, text) {
-  const el = document.createElement(tag);
-  if (text) el.textContent = text;
-  return parent.appendChild(el);
+// The feed has no live status, so a game counts as live for this long after kickoff.
+const GAME_LENGTH = 3.25 * 3600e3;
+const COLORS = {ARI:"#97233F",ATL:"#A71930",BAL:"#241773",BUF:"#00338D",CAR:"#0085CA",CHI:"#0B162A",CIN:"#D9440E",CLE:"#311D00",DAL:"#041E42",DEN:"#FB4F14",DET:"#0076B6",GB:"#203731",HOU:"#03202F",IND:"#002C5F",JAX:"#006778",KC:"#E31837",LAC:"#0080C6",LAR:"#003594",LV:"#101010",MIA:"#008E97",MIN:"#4F2683",NE:"#002244",NO:"#8A7440",NYG:"#0B2265",NYJ:"#125740",PHI:"#004C54",PIT:"#101820",SEA:"#002244",SF:"#AA0000",TB:"#D50A0A",TEN:"#0C2340",WSH:"#5A1414"};
+// Web addresses for links in the feed that only open an app.
+const WEB = {disney:"https://www.disneyplus.com/", redzone:"https://www.disneyplus.com/", getv:"https://www.youtube.com/@getv/live", netflix:"https://www.netflix.com/", prime:"https://www.primevideo.com/"};
+
+const format = options => {
+  const f = new Intl.DateTimeFormat("pt-BR", {timeZone: "America/Sao_Paulo", ...options});
+  return date => f.format(date);
+};
+const longDay = format({weekday: "long", day: "numeric", month: "long"});
+const hour = format({hour: "2-digit", minute: "2-digit"});
+
+const esc = text => String(text).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const capitalize = text => text.charAt(0).toUpperCase() + text.slice(1);
+const color = code => COLORS[code] || "#39425A";
+const isFree = game => game.channel === "getv" || game.channel === "globo";
+const freeBadge = game => isFree(game) ? ' <span class="free">GRÁTIS</span>' : "";
+const group = (list, key) => list.reduce((map, item) => map.set(key(item), [...(map.get(key(item)) || []), item]), new Map());
+
+function webURL(b) {
+  if (b.resolver?.type === "youtube_live") return `https://www.youtube.com/${b.resolver.channelHandle}/live`;
+  if (b.url?.startsWith("https://")) return b.url;
+  if (b.url?.startsWith("disneyplus://www.")) return b.url.replace("disneyplus://", "https://");
+  return WEB[b.channel];
 }
-fetch("games.json", {cache: "no-cache"}).then(r => r.json()).then(feed => {
-  document.getElementById("week").textContent = `Semana ${feed.week}`;
-  const main = document.getElementById("games");
-  let last, list;
-  for (const game of feed.games) {
-    const kickoff = new Date(game.kickoffUTC);
-    const label = day.format(kickoff);
-    if (label !== last) { add(main, "h2", label); list = add(main, "ul"); last = label; }
-    const row = add(list, "li");
-    add(row, "time", hour.format(kickoff));
-    add(row, "span", game.shortName);
-    const names = [game.channelName, ...game.secondary.map(s => s.channelName)].filter(Boolean);
-    add(row, "span", names.join(", ") || "A confirmar").className = "channels";
+
+function link(b, className = "", name = b.channelName.replace(" (YouTube)", "")) {
+  const url = webURL(b);
+  return url ? `<a class="${className}" href="${esc(url)}" target="_blank" rel="noopener">${esc(name)}</a>`
+             : `<span class="${className}">${esc(name)}</span>`;
+}
+
+function parse(game) {
+  const codes = game.shortName.split(" ");
+  const names = game.name.split(/ at | vs\.? /);
+  const nickname = (full, code) => names.length === 2 ? full.split(" ").pop() : code;
+  const away = codes[0], home = codes[codes.length - 1];
+  const redzone = game.secondary.find(s => s.channel === "redzone");
+  return {
+    ...game, away, home, redzone,
+    date: new Date(game.kickoffUTC),
+    title: `${nickname(names[0], away)} @ ${nickname(names[1] || "", home)}`,
+    others: game.secondary.filter(s => s.channel !== "redzone"),
+  };
+}
+
+function row(game) {
+  const others = game.others.map(o => link(o)).join(", ");
+  const channels = game.channel
+    ? `${link(game)}${freeBadge(game)}${others ? `<small>+ ${others}</small>` : ""}`
+    : "<small>A confirmar</small>";
+  return `<li><span class="colors"><i style="background:${color(game.away)}"></i><i style="background:${color(game.home)}"></i></span>
+    <span class="match">${esc(game.title)}${game.note ? `<small>${esc(game.note)}</small>` : ""}</span>
+    <span class="channels">${channels}</span></li>`;
+}
+
+function hero(game, live) {
+  const chips = game.channel
+    ? link(game, "chip", game.channelName) + freeBadge(game) + game.others.map(o => link(o, "alt", `+ ${o.channelName}`)).join("")
+    : '<span class="alt">Canal a confirmar</span>';
+  return `<div class="hero">
+    <div class="cover" aria-hidden="true" style="background:${color(game.home)}"><i style="background:${color(game.away)}"></i><b>${esc(game.away)}</b><b>${esc(game.home)}</b></div>
+    <div class="info">
+      <div class="label ${live ? "on" : ""}">${live ? '<span class="dot"></span>Ao vivo agora' : "Próximo jogo"}</div>
+      <h2>${esc(game.title)}</h2>
+      <div class="when">${capitalize(longDay(game.date))} · ${hour(game.date)}${game.note ? ` · ${esc(game.note)}` : ""}</div>
+      <div class="chips">${chips}</div>
+    </div>
+  </div>`;
+}
+
+function render(games, now) {
+  const over = g => now - g.date >= GAME_LENGTH;
+  // Most recent kickoff first, then free games.
+  const live = games.filter(g => g.date <= now && !over(g)).sort((a, b) => b.date - a.date || isFree(b) - isFree(a));
+  const upcoming = games.filter(g => g.date > now).sort((a, b) => a.date - b.date || isFree(b) - isFree(a));
+  let html = "", shown = [];
+
+  if (live.length > 1) {
+    const redzone = live.find(g => g.redzone)?.redzone;
+    const next = upcoming.filter(g => +g.date === +upcoming[0].date);
+    html += `<section class="box live"><h2><span class="dot"></span>Ao vivo agora · ${live.length} jogos</h2>
+      ${redzone ? `<a class="redzone" href="${esc(webURL(redzone))}" target="_blank" rel="noopener"><span>RedZone: os lances de todos</span><span>Disney+</span></a>` : ""}
+      <ul>${live.map(row).join("")}</ul></section>`;
+    if (next.length) html += `<section class="box"><h2>A seguir · ${hour(next[0].date)}</h2><ul>${next.map(row).join("")}</ul></section>`;
+    shown = [...live, ...next];
+  } else if (live.length || upcoming.length) {
+    const game = live[0] || upcoming[0];
+    html += hero(game, live.length > 0);
+    shown = [game];
+  } else {
+    html += '<p class="message">Os jogos desta semana já terminaram.</p>';
   }
-}).catch(() => { document.getElementById("week").textContent = "Não foi possível carregar os jogos."; });
+
+  // Days that are completely over go to the bottom.
+  const days = [...group(games.filter(g => !shown.includes(g)), g => longDay(g.date))]
+    .sort((a, b) => a[1].every(over) - b[1].every(over));
+  for (const [day, list] of days) {
+    const done = list.every(over);
+    html += `<section class="day ${done ? "done" : ""}"><h2>${day}${done ? " · encerrado" : ""}</h2>`;
+    const withRedZone = list.filter(g => g.redzone && g.date > now);
+    if (withRedZone.length && !live.some(g => g.redzone)) {
+      html += `<a class="note-line" href="${esc(webURL(withRedZone[0].redzone))}" target="_blank" rel="noopener"><b>RedZone</b> a partir das ${hour(withRedZone[0].date)} no Disney+</a>`;
+    }
+    // Within a day, finished games go below the ones still to come.
+    const slots = [...group(list, g => hour(g.date))].sort((a, b) => over(a[1][0]) - over(b[1][0]));
+    for (const [time, slot] of slots) {
+      html += `<div class="slot ${!done && over(slot[0]) ? "done" : ""}"><div class="time">${time}</div><ul>${slot.map(row).join("")}</ul></div>`;
+    }
+    html += "</section>";
+  }
+  return html;
+}
+
+const main = document.getElementById("games");
+let games, drawn;
+
+function draw() {
+  if (!games) return;
+  const html = render(games, Date.now());
+  // Only touch the page when something changed, so focus and selection survive.
+  if (html !== drawn) main.innerHTML = drawn = html;
+}
+
+function load() {
+  fetch("games.json", {cache: "no-cache"})
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(feed => {
+      games = feed.games.map(parse);
+      document.getElementById("week").textContent = `Semana ${feed.week} · horários de Brasília`;
+      draw();
+    })
+    .catch(error => {
+      console.error(error);
+      if (!games) main.innerHTML = '<p class="message">Não foi possível carregar os jogos.</p>';
+    });
+}
+
+load();
+setInterval(draw, 60e3);
+// A tab left open on the phone gets the new list when it comes back.
+document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
 </script>
 </body>
 </html>
