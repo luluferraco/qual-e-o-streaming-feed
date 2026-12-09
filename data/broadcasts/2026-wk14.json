@@ -1,0 +1,95 @@
+{
+  "_source": "read from https://x.com/NFLBrasil/status/2130648869398859950; check before merging",
+  "MIN @ NE": {
+    "kickoffBRT": "2026-12-10 22:15",
+    "channels": [
+      "getv",
+      "sportv2"
+    ]
+  },
+  "KC @ CIN": {
+    "kickoffBRT": "2026-12-13 15:00",
+    "channels": [
+      "sportv3"
+    ]
+  },
+  "ATL @ CLE": {
+    "kickoffBRT": "2026-12-13 15:00",
+    "channels": [
+      "dazn"
+    ]
+  },
+  "TEN @ DET": {
+    "kickoffBRT": "2026-12-13 15:00",
+    "channels": [
+      "dazn"
+    ]
+  },
+  "CHI @ MIA": {
+    "kickoffBRT": "2026-12-13 15:00",
+    "channels": [
+      "dazn"
+    ]
+  },
+  "DEN @ NYJ": {
+    "kickoffBRT": "2026-12-13 15:00",
+    "channels": [
+      "dazn"
+    ]
+  },
+  "IND @ PHI": {
+    "kickoffBRT": "2026-12-13 15:00",
+    "channels": [
+      "dazn"
+    ]
+  },
+  "HOU @ WSH": {
+    "kickoffBRT": "2026-12-13 15:00",
+    "channels": [
+      "disney"
+    ]
+  },
+  "NO @ CAR": {
+    "kickoffBRT": "2026-12-13 15:00",
+    "channels": [
+      "dazn"
+    ]
+  },
+  "TB @ BAL": {
+    "kickoffBRT": "2026-12-13 15:00",
+    "channels": [
+      "dazn"
+    ]
+  },
+  "LAC @ LV": {
+    "kickoffBRT": "2026-12-13 18:05",
+    "channels": [
+      "dazn"
+    ]
+  },
+  "LAR @ SF": {
+    "kickoffBRT": "2026-12-13 18:25",
+    "channels": [
+      "disney"
+    ]
+  },
+  "NYG @ SEA": {
+    "kickoffBRT": "2026-12-13 18:25",
+    "channels": [
+      "getv",
+      "sportv3"
+    ]
+  },
+  "BUF @ GB": {
+    "kickoffBRT": "2026-12-13 22:20",
+    "channels": [
+      "sportv2"
+    ]
+  },
+  "PIT @ JAX": {
+    "kickoffBRT": "2026-12-14 22:15",
+    "channels": [
+      "disney"
+    ]
+  }
+}
