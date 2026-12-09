@@ -1,0 +1,63 @@
+{
+  "_source": "fill in each channels list by hand; keys are in data/channels.json",
+  "MIN @ NE": {
+    "kickoffBRT": "2026-12-10 22:15",
+    "channels": []
+  },
+  "KC @ CIN": {
+    "kickoffBRT": "2026-12-13 15:00",
+    "channels": []
+  },
+  "ATL @ CLE": {
+    "kickoffBRT": "2026-12-13 15:00",
+    "channels": []
+  },
+  "TEN @ DET": {
+    "kickoffBRT": "2026-12-13 15:00",
+    "channels": []
+  },
+  "CHI @ MIA": {
+    "kickoffBRT": "2026-12-13 15:00",
+    "channels": []
+  },
+  "DEN @ NYJ": {
+    "kickoffBRT": "2026-12-13 15:00",
+    "channels": []
+  },
+  "IND @ PHI": {
+    "kickoffBRT": "2026-12-13 15:00",
+    "channels": []
+  },
+  "HOU @ WSH": {
+    "kickoffBRT": "2026-12-13 15:00",
+    "channels": []
+  },
+  "NO @ CAR": {
+    "kickoffBRT": "2026-12-13 15:00",
+    "channels": []
+  },
+  "TB @ BAL": {
+    "kickoffBRT": "2026-12-13 15:00",
+    "channels": []
+  },
+  "LAC @ LV": {
+    "kickoffBRT": "2026-12-13 18:05",
+    "channels": []
+  },
+  "LAR @ SF": {
+    "kickoffBRT": "2026-12-13 18:25",
+    "channels": []
+  },
+  "NYG @ SEA": {
+    "kickoffBRT": "2026-12-13 18:25",
+    "channels": []
+  },
+  "BUF @ GB": {
+    "kickoffBRT": "2026-12-13 22:20",
+    "channels": []
+  },
+  "PIT @ JAX": {
+    "kickoffBRT": "2026-12-14 22:15",
+    "channels": []
+  }
+}
