@@ -6,9 +6,8 @@ opens the app. Read by the apps in `qual-e-o-streaming-apps`.
 Personal project. Not affiliated with or endorsed by the NFL, any broadcaster or any streaming service.
 
 ## Weekly routine
-1. On Wednesday a draft PR is opened with the games and kickoff times, with channels pre-filled when
-   possible. "Weekly draft" opens an empty one at 11:30 in Brazil if none is open.
-2. Check or fill in each `channels` list (keys from `data/channels.json`) in that PR, then merge.
+1. On Wednesday at 10:30 (Brazil) the "Weekly draft" workflow opens a PR with the games and kickoff times.
+2. Fill in each `channels` list (keys from `data/channels.json`) in that PR, then merge.
 
 ## Files
 - `data/channels.json` – channel key -> name, tier and deep link
