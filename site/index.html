@@ -107,19 +107,22 @@
   .teams img { width: 24px; height: 24px; flex: none; object-fit: contain; }
   /* One-colour dark logos turn white on dark surfaces. */
   @media (prefers-color-scheme: dark) { a.logo img.mono { filter: brightness(0) invert(1); } }
-  .hero a.logo img.mono { filter: brightness(0) invert(1); }
+  a.logo img.for-dark { display: none; }
+  @media (prefers-color-scheme: dark) { a.logo img.for-light { display: none; } a.logo img.for-dark { display: block; } }
   .teams .at { color: var(--dim); font-weight: 500; }
   .match.lg small { margin-left: 30px; }
   a.logo { display: inline-flex; align-items: center; gap: 7px; vertical-align: middle; padding: 2px 0; }
   a.logo:hover { text-decoration: none; }
   a.logo img { display: block; height: 22px; width: auto; }
   a.logo img.wide { height: 15px; }
+  a.logo img.tall { height: 32px; }
   a.logo img.round { height: 28px; width: 28px; filter: none; }
   .cover img { position: relative; z-index: 1; width: 40%; max-width: 150px; max-height: 70%; object-fit: contain; filter: drop-shadow(0 3px 8px #0007); }
   .cover img.outline { filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff) drop-shadow(0 3px 8px #0007); }
   .chip.logo { background: none; padding: 4px 2px; }
   .chip.logo img { height: 28px; }
   .chip.logo img.wide { height: 19px; }
+  .chip.logo img.tall { height: 40px; }
   .chip.logo img.round { height: 34px; width: 34px; }
   .match .status { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
   footer { color: var(--dim); font-size: 12px; padding: 20px 16px calc(28px + env(safe-area-inset-bottom)); }
@@ -245,6 +248,13 @@
     background: linear-gradient(180deg, #3f7bff, #1f52e0);
     box-shadow: inset 0 1px 1px #ffffffb3, inset 0 -3px 9px #8fd0ff80, 0 6px 16px #1245d080;
   }
+  /* Logo chips: a neutral, mostly opaque glass pill (like the lists below), not the blue button. */
+  .hero .chip.logo, .pin-card .chip.logo {
+    --halo: #0000003d; color: var(--ink); text-shadow: none; padding: 6px 14px; border-radius: 99px;
+    background: var(--glass), color-mix(in srgb, var(--bg) 88%, transparent);
+    border: 1px solid var(--rim-low); box-shadow: inset 0 1px 0 var(--rim), 0 2px 8px #0003;
+  }
+  @media (prefers-color-scheme: dark) { .hero .chip.logo, .pin-card .chip.logo { --halo: #ffffffd9; } }
   .hero .chips { gap: 7px; }
   .hero a.alt { text-decoration: none; padding: 8px 11px; border-radius: 99px; background: #ffffff1f; box-shadow: inset 0 1px 0 #ffffff80, inset 0 -1px 0 #ffffff33; }
   .main:focus-visible::after { outline-color: #3f7bff; }
@@ -338,8 +348,8 @@ let updated = null, lastCheck = 0, refreshing = false;
 let hideScores = false;
 try { hideScores = localStorage.getItem("hideScores") === "1"; } catch {}
 const COLORS = {ARI:"#97233F",ATL:"#A71930",BAL:"#241773",BUF:"#00338D",CAR:"#0085CA",CHI:"#0B162A",CIN:"#D9440E",CLE:"#311D00",DAL:"#041E42",DEN:"#FB4F14",DET:"#0076B6",GB:"#203731",HOU:"#03202F",IND:"#002C5F",JAX:"#006778",KC:"#E31837",LAC:"#0080C6",LAR:"#003594",LV:"#101010",MIA:"#008E97",MIN:"#4F2683",NE:"#002244",NO:"#8A7440",NYG:"#0B2265",NYJ:"#125740",PHI:"#004C54",PIT:"#101820",SEA:"#002244",SF:"#AA0000",TB:"#D50A0A",TEN:"#0C2340",WSH:"#5A1414"};
-// Logo files in logos/channels/. RedZone has none: its logo carries the NFL shield. "wide" ones are drawn smaller.
-const CHANNEL_LOGOS = {disney: [["espn", true], ["disney"]], getv: [["getv", false, "round"]], globo: [["globo"]], netflix: [["netflix"]], prime: [["prime", true]], dazn: [["dazn", false, "mono"]], sportv2: [["sportv2", true]], sportv3: [["sportv3", true]]};
+// Logo files in logos/channels/: [file, drawn smaller, flags]. RedZone has none: its logo carries the NFL shield.
+const CHANNEL_LOGOS = {disney: [["espn", true], ["disney", false, "dark"]], getv: [["getv", false, "round"]], globo: [["globo", false, "dual tall"]], netflix: [["netflix"]], prime: [["prime", true, "dark"]], dazn: [["dazn", false, "mono"]], sportv2: [["sportv2", true, "dark"]], sportv3: [["sportv3", true, "dark"]]};
 // Logos that nearly vanish on their own team colour get a white outline.
 const OUTLINE = new Set(["BUF", "DAL", "IND", "LAR", "NYG", "NYJ"]);
 // Web addresses for links in the feed that only open an app.
@@ -388,7 +398,17 @@ function link(b, className = "", name = label(b)) {
   const url = webURL(b);
   const logos = className.includes("main") ? CHANNEL_LOGOS[b.channel] : null;
   if (url && logos) {
-    const imgs = logos.map(([file, wide, extra]) => `<img src="logos/channels/${file}.png" alt="${wide && logos.length > 1 ? "" : esc(b.channelName)}" class="${[wide && "wide", extra].filter(Boolean).join(" ")}">`).join("");
+    const img = (file, classes, alt) => `<img src="logos/channels/${file}.png" alt="${alt}" class="${classes.filter(Boolean).join(" ")}">`;
+    // "dual": a white wordmark needs a dark copy on light surfaces.
+    const imgs = logos.map(([file, wide, extra]) => {
+      const alt = wide && logos.length > 1 ? "" : esc(b.channelName);
+      const flags = (extra || "").split(" ").filter(Boolean);
+      const more = [wide && "wide", ...flags.filter(x => x !== "dual" && x !== "dark")];
+      // "dual": a light copy for light surfaces. "dark": a copy for dark surfaces. Others use one file.
+      if (flags.includes("dual")) return img(`${file}-light`, ["for-light", ...more], alt) + img(file, ["for-dark", ...more], "");
+      if (flags.includes("dark")) return img(file, ["for-light", ...more], alt) + img(`${file}-dark`, ["for-dark", ...more], "");
+      return img(file, more, alt);
+    }).join("");
     return `<a class="${className} logo" href="${esc(url)}" target="_blank" rel="noopener" aria-label="${esc(b.channelName)}">${imgs}</a>`;
   }
   return url ? `<a class="${className}" href="${esc(url)}" target="_blank" rel="noopener">${esc(name)}</a>`
