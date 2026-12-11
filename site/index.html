@@ -103,7 +103,8 @@
   @media (prefers-color-scheme: dark) { :root { --halo: #ffffffd9; } }
   .hero { --halo: #ffffffd9; }
   .teams { display: flex; align-items: center; gap: 6px; min-width: 0; }
-  .teams img, a.logo img, .cover img { filter: drop-shadow(0 0 1px var(--halo)) drop-shadow(0 0 1px var(--halo)); }
+  /* Team logos get a halo; channel logos have light and dark copies instead and are shown unaltered. */
+  .teams img, .cover img { filter: drop-shadow(0 0 1px var(--halo)) drop-shadow(0 0 1px var(--halo)); }
   .teams img { width: 24px; height: 24px; flex: none; object-fit: contain; }
   /* One-colour dark logos turn white on dark surfaces. */
   @media (prefers-color-scheme: dark) { a.logo img.mono { filter: brightness(0) invert(1); } }
@@ -349,7 +350,7 @@ let hideScores = false;
 try { hideScores = localStorage.getItem("hideScores") === "1"; } catch {}
 const COLORS = {ARI:"#97233F",ATL:"#A71930",BAL:"#241773",BUF:"#00338D",CAR:"#0085CA",CHI:"#0B162A",CIN:"#D9440E",CLE:"#311D00",DAL:"#041E42",DEN:"#FB4F14",DET:"#0076B6",GB:"#203731",HOU:"#03202F",IND:"#002C5F",JAX:"#006778",KC:"#E31837",LAC:"#0080C6",LAR:"#003594",LV:"#101010",MIA:"#008E97",MIN:"#4F2683",NE:"#002244",NO:"#8A7440",NYG:"#0B2265",NYJ:"#125740",PHI:"#004C54",PIT:"#101820",SEA:"#002244",SF:"#AA0000",TB:"#D50A0A",TEN:"#0C2340",WSH:"#5A1414"};
 // Logo files in logos/channels/: [file, drawn smaller, flags]. RedZone has none: its logo carries the NFL shield.
-const CHANNEL_LOGOS = {disney: [["espn", true], ["disney", false, "dark"]], getv: [["getv", false, "round"]], globo: [["globo", false, "dual tall"]], netflix: [["netflix"]], prime: [["prime", true, "dark"]], dazn: [["dazn", false, "mono"]], sportv2: [["sportv2", true, "dark"]], sportv3: [["sportv3", true, "dark"]]};
+const CHANNEL_LOGOS = {disney: [["espn", true], ["disney", false, "dark"]], getv: [["getv", false, "round"]], globo: [["globo", false, "dual tall"]], netflix: [["netflix", true]], prime: [["prime", true]], dazn: [["dazn", false, "mono"]], sportv2: [["sportv2", true, "dark"]], sportv3: [["sportv3", true, "dark"]]};
 // Logos that nearly vanish on their own team colour get a white outline.
 const OUTLINE = new Set(["BUF", "DAL", "IND", "LAR", "NYG", "NYJ"]);
 // Web addresses for links in the feed that only open an app.
