@@ -335,7 +335,7 @@
 <div class="page">
   <header><h1><picture><source srcset="header-dark.svg" media="(prefers-color-scheme: dark)"><img src="header-light.svg" alt="Passaí: Futebol Americano na TV" height="56"></picture></h1><p class="sub"><span id="week">Onde assistir aos jogos · horários de Brasília</span><span id="updated"></span><button id="toggle" type="button"></button></p></header>
   <main id="games"><p class="message">Carregando…</p></main>
-  <footer>Horários de Brasília. Placares da ESPN, atualizados a cada minuto com a página aberta; sem eles, “ao vivo” é estimado pelo horário de início. Projeto pessoal, sem vínculo com a NFL, emissoras ou serviços de streaming. Logos e marcas pertencem aos seus donos.</footer>
+  <footer>Horários de Brasília. Placares da ESPN, atualizados a cada minuto com a página aberta; sem eles, “ao vivo” é estimado pelo horário de início. Projeto pessoal, sem vínculo com a NFL, emissoras ou serviços de streaming. Logos e marcas pertencem aos seus donos. Contagem anônima de visitas (GoatCounter), sem cookies.</footer>
 </div>
 <script>
 // Without a live answer from ESPN, a game counts as live for this long after kickoff.
@@ -645,6 +645,12 @@ document.addEventListener("visibilitychange", () => {
   load().then(() => { if (Date.now() - lastCheck >= REFRESH) refreshScores(); });
   startTimer();
 });
+// Anonymous, cookie-free visit counts (GoatCounter). Also counts which channel links get tapped, nothing personal.
+document.addEventListener("click", e => {
+  const a = e.target.closest("a[href^=http]");
+  if (a && window.goatcounter?.count) goatcounter.count({ path: "canal/" + new URL(a.href).hostname.replace(/^www\./, ""), title: a.getAttribute("aria-label") || a.textContent.trim(), event: true });
+});
 </script>
+<script data-goatcounter="https://luluferraco.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
