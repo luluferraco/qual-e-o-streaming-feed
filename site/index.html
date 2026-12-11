@@ -98,6 +98,29 @@
   #toggle { font: inherit; font-size: 12px; font-weight: 700; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 99px; padding: 4px 11px; cursor: pointer; }
   #toggle:hover { background: var(--line); }
   #toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+  /* Logos: files in logos/, on no background. A thin halo keeps dark ones visible on dark surfaces. */
+  :root { --halo: #0000003d; }
+  @media (prefers-color-scheme: dark) { :root { --halo: #ffffffd9; } }
+  .hero { --halo: #ffffffd9; }
+  .teams { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .teams img, a.logo img, .cover img { filter: drop-shadow(0 0 1px var(--halo)) drop-shadow(0 0 1px var(--halo)); }
+  .teams img { width: 24px; height: 24px; flex: none; object-fit: contain; }
+  /* One-colour dark logos turn white on dark surfaces. */
+  @media (prefers-color-scheme: dark) { a.logo img.mono { filter: brightness(0) invert(1); } }
+  .hero a.logo img.mono { filter: brightness(0) invert(1); }
+  .teams .at { color: var(--dim); font-weight: 500; }
+  .match.lg small { margin-left: 30px; }
+  a.logo { display: inline-flex; align-items: center; gap: 7px; vertical-align: middle; padding: 2px 0; }
+  a.logo:hover { text-decoration: none; }
+  a.logo img { display: block; height: 22px; width: auto; }
+  a.logo img.wide { height: 15px; }
+  a.logo img.round { height: 28px; width: 28px; filter: none; }
+  .cover img { position: relative; z-index: 1; width: 40%; max-width: 150px; max-height: 70%; object-fit: contain; filter: drop-shadow(0 3px 8px #0007); }
+  .cover img.outline { filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff) drop-shadow(0 3px 8px #0007); }
+  .chip.logo { background: none; padding: 4px 2px; }
+  .chip.logo img { height: 28px; }
+  .chip.logo img.wide { height: 19px; }
+  .chip.logo img.round { height: 34px; width: 34px; }
   .match .status { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
   footer { color: var(--dim); font-size: 12px; padding: 20px 16px calc(28px + env(safe-area-inset-bottom)); }
   .top > :last-child { margin-bottom: 20px; }
@@ -301,7 +324,7 @@
 <div class="page">
   <header><h1><picture><source srcset="header-dark.svg" media="(prefers-color-scheme: dark)"><img src="header-light.svg" alt="Passaí: Futebol Americano na TV" height="56"></picture></h1><p class="sub"><span id="week">Onde assistir aos jogos · horários de Brasília</span><span id="updated"></span><button id="toggle" type="button"></button></p></header>
   <main id="games"><p class="message">Carregando…</p></main>
-  <footer>Horários de Brasília. Placares da ESPN, atualizados a cada minuto com a página aberta; sem eles, “ao vivo” é estimado pelo horário de início. Projeto pessoal, sem vínculo com a NFL, emissoras ou serviços de streaming.</footer>
+  <footer>Horários de Brasília. Placares da ESPN, atualizados a cada minuto com a página aberta; sem eles, “ao vivo” é estimado pelo horário de início. Projeto pessoal, sem vínculo com a NFL, emissoras ou serviços de streaming. Logos e marcas pertencem aos seus donos.</footer>
 </div>
 <script>
 // Without a live answer from ESPN, a game counts as live for this long after kickoff.
@@ -315,6 +338,10 @@ let updated = null, lastCheck = 0, refreshing = false;
 let hideScores = false;
 try { hideScores = localStorage.getItem("hideScores") === "1"; } catch {}
 const COLORS = {ARI:"#97233F",ATL:"#A71930",BAL:"#241773",BUF:"#00338D",CAR:"#0085CA",CHI:"#0B162A",CIN:"#D9440E",CLE:"#311D00",DAL:"#041E42",DEN:"#FB4F14",DET:"#0076B6",GB:"#203731",HOU:"#03202F",IND:"#002C5F",JAX:"#006778",KC:"#E31837",LAC:"#0080C6",LAR:"#003594",LV:"#101010",MIA:"#008E97",MIN:"#4F2683",NE:"#002244",NO:"#8A7440",NYG:"#0B2265",NYJ:"#125740",PHI:"#004C54",PIT:"#101820",SEA:"#002244",SF:"#AA0000",TB:"#D50A0A",TEN:"#0C2340",WSH:"#5A1414"};
+// Logo files in logos/channels/. RedZone has none: its logo carries the NFL shield. "wide" ones are drawn smaller.
+const CHANNEL_LOGOS = {disney: [["espn", true], ["disney"]], getv: [["getv", false, "round"]], globo: [["globo"]], netflix: [["netflix"]], prime: [["prime", true]], dazn: [["dazn", false, "mono"]], sportv2: [["sportv2", true]], sportv3: [["sportv3", true]]};
+// Logos that nearly vanish on their own team colour get a white outline.
+const OUTLINE = new Set(["BUF", "DAL", "IND", "LAR", "NYG", "NYJ"]);
 // Web addresses for links in the feed that only open an app.
 const WEB = {disney:"https://www.disneyplus.com/", redzone:"https://www.disneyplus.com/", getv:"https://www.youtube.com/@getv/live", netflix:"https://www.netflix.com/", prime:"https://www.primevideo.com/"};
 
@@ -359,6 +386,11 @@ const label = b => b.channel === "redzone" ? "RedZone" : b.channelName.replace("
 
 function link(b, className = "", name = label(b)) {
   const url = webURL(b);
+  const logos = className.includes("main") ? CHANNEL_LOGOS[b.channel] : null;
+  if (url && logos) {
+    const imgs = logos.map(([file, wide, extra]) => `<img src="logos/channels/${file}.png" alt="${wide && logos.length > 1 ? "" : esc(b.channelName)}" class="${[wide && "wide", extra].filter(Boolean).join(" ")}">`).join("");
+    return `<a class="${className} logo" href="${esc(url)}" target="_blank" rel="noopener" aria-label="${esc(b.channelName)}">${imgs}</a>`;
+  }
   return url ? `<a class="${className}" href="${esc(url)}" target="_blank" rel="noopener">${esc(name)}</a>`
              : `<span class="${className}">${esc(name)}</span>`;
 }
@@ -372,18 +404,30 @@ function parse(game) {
   return {
     ...game, away, home, redzone,
     date: new Date(game.kickoffUTC),
+    awayName: nickname(names[0], away), homeName: nickname(names[1] || "", home),
     title: `${nickname(names[0], away)} @ ${nickname(names[1] || "", home)}`,
     others: game.secondary,
   };
 }
+
+// A team logo, or its code if the file is missing.
+const teamLogo = (code, className = "") => COLORS[code]
+  ? `<img src="logos/teams/${code.toLowerCase()}.png" alt="" class="${className}" loading="lazy" onerror="this.remove()">`
+  : "";
 
 function row(game) {
   const others = game.others.map(o => link(o)).join(", ");
   const channels = game.channel
     ? `${link(game, "main")}${freeBadge(game)}${others ? `<small>+ ${others}</small>` : ""}`
     : "<small>A confirmar</small>";
-  return `<li><span class="colors"><i style="background:${color(game.away)}"></i><i style="background:${color(game.home)}"></i></span>
-    <span class="match">${esc(game.title)}${statusLine(game) ? `<small class="status">${esc(statusLine(game))}</small>` : ""}${game.note ? `<small>${esc(game.note)}</small>` : ""}</span>
+  const logos = COLORS[game.away] && COLORS[game.home];
+  // logo name @ name logo; teams without a logo file keep their colour bars and the plain title.
+  const teams = logos
+    ? `<span class="teams">${teamLogo(game.away)}<span>${esc(game.awayName)}</span><span class="at">@</span><span>${esc(game.homeName)}</span>${teamLogo(game.home)}</span>`
+    : esc(game.title);
+  const bars = logos ? "" : `<span class="colors"><i style="background:${color(game.away)}"></i><i style="background:${color(game.home)}"></i></span>`;
+  return `<li>${bars}
+    <span class="match ${logos ? "lg" : ""}">${teams}${statusLine(game) ? `<small class="status">${esc(statusLine(game))}</small>` : ""}${game.note ? `<small>${esc(game.note)}</small>` : ""}</span>
     <span class="channels">${channels}</span></li>`;
 }
 
@@ -392,7 +436,7 @@ function hero(game, live) {
     ? link(game, "chip main", game.channelName) + freeBadge(game) + game.others.map(o => link(o, "alt", `+ ${label(o)}`)).join("")
     : '<span class="alt">Canal a confirmar</span>';
   return `<div class="hero" style="--away:${color(game.away)};--home:${color(game.home)}">
-    <div class="cover" aria-hidden="true" style="background:${color(game.home)}"><i style="background:${color(game.away)}"></i><b>${esc(game.away)}</b><b>${esc(game.home)}</b></div>
+    <div class="cover" aria-hidden="true" style="background:${color(game.home)}"><i style="background:${color(game.away)}"></i><b>${COLORS[game.away] ? teamLogo(game.away, OUTLINE.has(game.away) ? "outline" : "") : esc(game.away)}</b><b>${COLORS[game.home] ? teamLogo(game.home, OUTLINE.has(game.home) ? "outline" : "") : esc(game.home)}</b></div>
     <div class="info">
       <div class="label ${live ? "on" : ""}">${live ? '<span class="dot"></span>Ao vivo agora' : "Próximo jogo"}</div>
       <h2>${esc(game.title)}</h2>
