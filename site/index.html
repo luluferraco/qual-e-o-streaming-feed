@@ -93,6 +93,12 @@
   .hero:has(.main:hover) { box-shadow: 0 4px 20px #0006; }
   li:has(.main:hover) { background: var(--line); }
 
+  .sub { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+  #updated:empty { display: none; }
+  #toggle { font: inherit; font-size: 12px; font-weight: 700; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 99px; padding: 4px 11px; cursor: pointer; }
+  #toggle:hover { background: var(--line); }
+  #toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+  .match .status { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
   footer { color: var(--dim); font-size: 12px; padding: 20px 16px calc(28px + env(safe-area-inset-bottom)); }
   .top > :last-child { margin-bottom: 20px; }
 
@@ -293,13 +299,21 @@
 <body>
 <div id="pin"></div>
 <div class="page">
-  <header><h1><picture><source srcset="header-dark.svg" media="(prefers-color-scheme: dark)"><img src="header-light.svg" alt="Passaí: Futebol Americano na TV" height="56"></picture></h1><p id="week">Onde assistir aos jogos · horários de Brasília</p></header>
+  <header><h1><picture><source srcset="header-dark.svg" media="(prefers-color-scheme: dark)"><img src="header-light.svg" alt="Passaí: Futebol Americano na TV" height="56"></picture></h1><p class="sub"><span id="week">Onde assistir aos jogos · horários de Brasília</span><span id="updated"></span><button id="toggle" type="button"></button></p></header>
   <main id="games"><p class="message">Carregando…</p></main>
-  <footer>Horários de Brasília. “Ao vivo” é estimado pelo horário de início. Projeto pessoal, sem vínculo com a NFL, emissoras ou serviços de streaming.</footer>
+  <footer>Horários de Brasília. Placares da ESPN, atualizados a cada minuto com a página aberta; sem eles, “ao vivo” é estimado pelo horário de início. Projeto pessoal, sem vínculo com a NFL, emissoras ou serviços de streaming.</footer>
 </div>
 <script>
-// The feed has no live status, so a game counts as live for this long after kickoff.
+// Without a live answer from ESPN, a game counts as live for this long after kickoff.
 const GAME_LENGTH = 3.25 * 3600e3;
+// ESPN's unofficial scoreboard, asked by US Eastern day. Scores are only read here, never stored in the feed.
+const ESPN = "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard";
+const REFRESH = 60e3;
+// What is happening in each game, by game id. Empty until ESPN answers.
+const states = new Map();
+let updated = null, lastCheck = 0, refreshing = false;
+let hideScores = false;
+try { hideScores = localStorage.getItem("hideScores") === "1"; } catch {}
 const COLORS = {ARI:"#97233F",ATL:"#A71930",BAL:"#241773",BUF:"#00338D",CAR:"#0085CA",CHI:"#0B162A",CIN:"#D9440E",CLE:"#311D00",DAL:"#041E42",DEN:"#FB4F14",DET:"#0076B6",GB:"#203731",HOU:"#03202F",IND:"#002C5F",JAX:"#006778",KC:"#E31837",LAC:"#0080C6",LAR:"#003594",LV:"#101010",MIA:"#008E97",MIN:"#4F2683",NE:"#002244",NO:"#8A7440",NYG:"#0B2265",NYJ:"#125740",PHI:"#004C54",PIT:"#101820",SEA:"#002244",SF:"#AA0000",TB:"#D50A0A",TEN:"#0C2340",WSH:"#5A1414"};
 // Web addresses for links in the feed that only open an app.
 const WEB = {disney:"https://www.disneyplus.com/", redzone:"https://www.disneyplus.com/", getv:"https://www.youtube.com/@getv/live", netflix:"https://www.netflix.com/", prime:"https://www.primevideo.com/"};
@@ -316,6 +330,21 @@ const capitalize = text => text.charAt(0).toUpperCase() + text.slice(1);
 const color = code => COLORS[code] || "#39425A";
 const isFree = game => game.channel === "getv" || game.channel === "globo";
 const freeBadge = game => isFree(game) ? ' <span class="free">GRÁTIS</span>' : "";
+// "live", "upcoming" or "over": ESPN's word when we have it, else the clock.
+function status(game, now) {
+  const phase = states.get(game.id)?.phase;
+  if (phase) return phase === "live" ? "live" : phase === "pre" ? "upcoming" : "over";
+  return game.date > now ? "upcoming" : now - game.date < GAME_LENGTH ? "live" : "over";
+}
+
+// "Ao vivo · 3º quarto · 4:12 · 14 – 10". Empty for a game that has not started.
+function statusLine(game) {
+  const s = states.get(game.id);
+  if (!s || s.phase === "pre") return "";
+  if (s.phase === "postponed") return "Adiado";
+  const score = !hideScores && s.away != null && s.home != null ? `${s.away} – ${s.home}` : null;
+  return (s.phase === "live" ? ["Ao vivo", s.clock, score] : ["Encerrado", score]).filter(Boolean).join(" · ");
+}
 const group = (list, key) => list.reduce((map, item) => map.set(key(item), [...(map.get(key(item)) || []), item]), new Map());
 
 function webURL(b) {
@@ -354,7 +383,7 @@ function row(game) {
     ? `${link(game, "main")}${freeBadge(game)}${others ? `<small>+ ${others}</small>` : ""}`
     : "<small>A confirmar</small>";
   return `<li><span class="colors"><i style="background:${color(game.away)}"></i><i style="background:${color(game.home)}"></i></span>
-    <span class="match">${esc(game.title)}${game.note ? `<small>${esc(game.note)}</small>` : ""}</span>
+    <span class="match">${esc(game.title)}${statusLine(game) ? `<small class="status">${esc(statusLine(game))}</small>` : ""}${game.note ? `<small>${esc(game.note)}</small>` : ""}</span>
     <span class="channels">${channels}</span></li>`;
 }
 
@@ -368,16 +397,17 @@ function hero(game, live) {
       <div class="label ${live ? "on" : ""}">${live ? '<span class="dot"></span>Ao vivo agora' : "Próximo jogo"}</div>
       <h2>${esc(game.title)}</h2>
       <div class="when">${capitalize(longDay(game.date))} · ${hour(game.date)}${game.note ? ` · ${esc(game.note)}` : ""}</div>
+      ${statusLine(game) ? `<div class="when"><b>${esc(statusLine(game))}</b></div>` : ""}
       <div class="chips">${chips}</div>
     </div>
   </div>`;
 }
 
 function render(games, now) {
-  const over = g => now - g.date >= GAME_LENGTH;
+  const over = g => status(g, now) === "over";
   // Most recent kickoff first, then free games.
-  const live = games.filter(g => g.date <= now && !over(g)).sort((a, b) => b.date - a.date || isFree(b) - isFree(a));
-  const upcoming = games.filter(g => g.date > now).sort((a, b) => a.date - b.date || isFree(b) - isFree(a));
+  const live = games.filter(g => status(g, now) === "live").sort((a, b) => b.date - a.date || isFree(b) - isFree(a));
+  const upcoming = games.filter(g => status(g, now) === "upcoming").sort((a, b) => a.date - b.date || isFree(b) - isFree(a));
   let html = "", shown = [], single = true;
   document.body.classList.toggle("one-live", live.length === 1);
   const featured = live[0] || upcoming[0];
@@ -428,7 +458,7 @@ function render(games, now) {
 }
 
 function pinned(games, now) {
-  const live = games.filter(g => g.date <= now && now - g.date < GAME_LENGTH);
+  const live = games.filter(g => status(g, now) === "live");
   if (!live.length) return "";
   if (live.length === 1) {
     const game = live[0];
@@ -461,7 +491,7 @@ function draw() {
 }
 
 function load() {
-  fetch("games.json", {cache: "no-cache"})
+  return fetch("games.json", {cache: "no-cache"})
     .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(feed => {
       games = feed.games.map(parse);
@@ -474,10 +504,82 @@ function load() {
     });
 }
 
-load();
-setInterval(draw, 60e3);
-// A tab left open on the phone gets the new list when it comes back.
-document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
+const eastern = new Intl.DateTimeFormat("en-CA", {timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit"});
+const espnDay = date => eastern.format(date).replaceAll("-", "");
+
+function quarter(type, period, time) {
+  if (type.name === "STATUS_HALFTIME") return "Intervalo";
+  if (!period) return null;
+  const name = period > 4 ? "Prorrogação" : `${period}º quarto`;
+  return type.name === "STATUS_END_PERIOD" ? `Fim do ${name.toLowerCase()}` : [name, time].filter(Boolean).join(" · ");
+}
+
+function readScores(data) {
+  for (const event of data.events || []) {
+    const type = event.status?.type;
+    if (!type) continue;
+    const teams = event.competitions?.[0]?.competitors || [];
+    const score = side => { const n = parseInt(teams.find(t => t.homeAway === side)?.score, 10); return Number.isNaN(n) ? null : n; };
+    const phase = ["STATUS_POSTPONED", "STATUS_CANCELED"].includes(type.name) ? "postponed"
+      : type.state === "in" ? "live" : type.state === "post" ? "final" : "pre";
+    states.set(event.id, {phase, away: score("away"), home: score("home"),
+      clock: phase === "live" ? quarter(type, event.status.period, event.status.displayClock) : null});
+  }
+}
+
+function showUpdated() {
+  document.getElementById("updated").textContent = updated ? `Atualizado às ${hour(updated)}` : "";
+  const toggle = document.getElementById("toggle");
+  toggle.textContent = hideScores ? "Mostrar placares" : "Ocultar placares";
+  toggle.setAttribute("aria-pressed", hideScores);
+}
+
+// Asks ESPN about the games that have started (or start within 15 minutes) and are not settled yet.
+// A day that fails to load leaves what the page already knew.
+async function refreshScores() {
+  if (!games || refreshing) return;
+  const now = Date.now();
+  const pending = games.filter(g => g.date < now + 15 * 60e3 && !["final", "postponed"].includes(states.get(g.id)?.phase));
+  if (!pending.length) return;
+  refreshing = true;
+  lastCheck = now;
+  try {
+    const days = [...new Set(pending.map(g => espnDay(g.date)))];
+    const answers = await Promise.allSettled(days.map(day =>
+      fetch(`${ESPN}?dates=${day}`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })));
+    const good = answers.filter(a => a.status === "fulfilled");
+    good.forEach(a => readScores(a.value));
+    if (good.length) updated = new Date();
+  } finally {
+    refreshing = false;
+  }
+  showUpdated();
+  draw();
+}
+
+document.getElementById("toggle").addEventListener("click", () => {
+  hideScores = !hideScores;
+  try { localStorage.setItem("hideScores", hideScores ? "1" : "0"); } catch {}
+  showUpdated();
+  draw();
+});
+
+// Open: show the page, then ask for scores once. Staying open: again every minute, but only while the page is in view.
+let timer;
+function startTimer() {
+  clearInterval(timer);
+  timer = setInterval(() => { if (!document.hidden) { draw(); refreshScores(); } }, REFRESH);
+}
+
+showUpdated();
+load().then(refreshScores);
+startTimer();
+// A tab left open on the phone gets the new list when it comes back, and scores if they are a minute old.
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) return;
+  load().then(() => { if (Date.now() - lastCheck >= REFRESH) refreshScores(); });
+  startTimer();
+});
 </script>
 </body>
 </html>
