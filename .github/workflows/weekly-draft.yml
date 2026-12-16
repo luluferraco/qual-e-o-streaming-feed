@@ -1,6 +1,8 @@
 name: Weekly draft
 on:
-  schedule: [{cron: "30 13 * * 3"}]   # Wednesdays 10:30 in Brazil; NFL Brasil posts the week around 10:00
+  # GitHub delays or drops scheduled runs, so try three times each Wednesday (06:17, 09:47, 13:17 in Brazil).
+  # Only the first one that gets through opens a PR.
+  schedule: [{cron: "17 9 * * 3"}, {cron: "47 12 * * 3"}, {cron: "17 16 * * 3"}]
   workflow_dispatch:
 permissions: {contents: write, pull-requests: write}
 concurrency: {group: weekly-draft}
@@ -19,13 +21,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           [ -n "$(git status --porcelain data/broadcasts)" ] || exit 0
-          branch="draft/$(date -u +%F)-$GITHUB_RUN_ID"
+          file=$(git ls-files --modified --others --exclude-standard data/broadcasts)
+          week=$(basename "$file" .json)
+          branch="draft/$week"
+          # One PR per week: stop if one was ever opened from this branch.
+          prs=$(gh pr list --head "$branch" --state all --json number --jq length)
+          [ "$prs" = 0 ] || { echo "PR for $week already exists"; exit 0; }
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "$branch"
           git add data/broadcasts
           git commit -m "Draft broadcasts for the upcoming week"
-          git push origin "$branch"
+          git push --force origin "$branch"   # replaces a branch left without a PR
           gh pr create --base main --head "$branch" \
-            --title "Draft broadcasts $(date -u +%F)" \
+            --title "Draft broadcasts $week" \
             --body "Fill in each \`channels\` list in the changed file, then merge. Valid keys are in \`data/channels.json\`."
