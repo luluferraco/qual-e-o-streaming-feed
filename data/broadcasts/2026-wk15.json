@@ -3,19 +3,19 @@
   "SF @ LAC": {
     "kickoffBRT": "2026-12-17 22:15",
     "channels": [
-      "sportv2"
+      "sportv", "getv"
     ]
   },
   "SEA @ PHI": {
     "kickoffBRT": "2026-12-19 19:00",
     "channels": [
-      "dazn"
+      "sportv"
     ]
   },
   "CHI @ BUF": {
     "kickoffBRT": "2026-12-19 22:20",
     "channels": [
-      "dazn"
+      "sportv"
     ]
   },
   "MIA @ GB": {
@@ -57,13 +57,13 @@
   "CIN @ CAR": {
     "kickoffBRT": "2026-12-20 15:00",
     "channels": [
-      "dazn"
+      "disney"
     ]
   },
   "JAX @ HOU": {
     "kickoffBRT": "2026-12-20 15:00",
     "channels": [
-      "dazn"
+      "sportv3"
     ]
   },
   "NYJ @ ARI": {
@@ -75,13 +75,13 @@
   "DEN @ LV": {
     "kickoffBRT": "2026-12-20 18:25",
     "channels": [
-      "dazn"
+      "disney"
     ]
   },
   "DAL @ LAR": {
     "kickoffBRT": "2026-12-20 18:25",
     "channels": [
-      "dazn"
+      "sportv2", "getv"
     ]
   },
   "DET @ MIN": {
