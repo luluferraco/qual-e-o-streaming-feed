@@ -3,6 +3,7 @@
   "getv":    {"name": "ge tv (YouTube)",  "tier": 2, "url": "youtube://",
               "resolver": {"type": "youtube_live", "channelHandle": "@getv", "channelId": "UCgCKagVhzGnZcuP9bSMgMCg",
                            "openTemplate": "youtube://www.youtube.com/watch?v={videoId}"}},
+  "sportv":  {"name": "SporTV",           "tier": 3, "url": "https://globoplay.globo.com/sportv/ao-vivo/7339108/"},
   "sportv2": {"name": "SporTV 2",         "tier": 3, "url": "https://globoplay.globo.com/sportv-2/ao-vivo/7339117/"},
   "sportv3": {"name": "SporTV 3",         "tier": 3, "url": "https://globoplay.globo.com/sportv-3/ao-vivo/7339123/"},
   "disney":  {"name": "ESPN / Disney+",   "tier": 3, "url": "disneyplus://"},
