@@ -106,11 +106,20 @@ class FeedTests(unittest.TestCase):
             with self.subTest(path.name):
                 self.assertEqual(feed.check_broadcasts(json.loads(path.read_text()), self.channels), [])
 
+    def test_draft_prefills_the_fixed_slots(self):
+        def guess(date, season_type=2):
+            return draft_week.guess({"season": {"type": season_type}}, {"date": date})[0]
+        self.assertEqual(guess("2026-12-18T01:15Z"), "sportv2")  # Thursday night
+        self.assertEqual(guess("2026-12-21T01:20Z"), "sportv2")  # Sunday night
+        self.assertEqual(guess("2026-12-22T01:15Z"), "disney")   # Monday night
+        self.assertEqual(guess("2026-12-20T18:00Z"), "dazn")     # Sunday afternoon
+        self.assertEqual(guess("2027-01-19T01:15Z", 3), "dazn")  # playoffs have no fixed slot
+
     def test_draft_keeps_what_was_filled_in(self):
         merged, added = draft_week.draft(self.sb, {"KC @ BUF": {"channel": "getv"}})
         self.assertEqual(merged["KC @ BUF"], {"channel": "getv"})
         self.assertEqual(added, ["GB @ LAR"])
-        self.assertEqual(merged["GB @ LAR"]["channels"], [])
+        self.assertEqual(merged["GB @ LAR"]["channels"], ["dazn"])
         self.assertEqual(feed.check_broadcasts(merged, self.channels), [])
 
     def test_playoffs_get_their_own_file_name(self):

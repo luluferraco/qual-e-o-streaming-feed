@@ -35,4 +35,4 @@ jobs:
           git push --force origin "$branch"   # replaces a branch left without a PR
           gh pr create --base main --head "$branch" \
             --title "Draft broadcasts $week" \
-            --body "Fill in each \`channels\` list in the changed file, then merge. Valid keys are in \`data/channels.json\`."
+            --body "Channels are pre-filled guesses. Check the Sunday afternoon picks (ESPN, SporTV, ge tv) and any Netflix or Prime game, fix the list, then merge. Valid keys are in \`data/channels.json\`."

@@ -7,14 +7,16 @@ Personal project. Not affiliated with or endorsed by the NFL, any broadcaster or
 
 ## Weekly routine
 1. On Wednesday at 10:30 (Brazil) the "Weekly draft" workflow opens a PR with the games and kickoff times.
-2. Fill in each `channels` list (keys from `data/channels.json`) in that PR, then merge.
+2. Check each `channels` list (keys from `data/channels.json`) in that PR, then merge. Lists are pre-filled: Thursday and
+   Sunday night `sportv2`, Monday night `disney`, the rest `dazn`. Fix the two Sunday ESPN games, the SporTV and ge tv
+   afternoon games, and any Netflix or Prime game.
 
 ## Files
 - `data/channels.json` – channel key -> name, tier and deep link
 - `data/broadcasts/<season>-wk<N>.json` (`-post<N>` for playoffs) – per game:
   `{"channels": ["getv", {"channel": "disney", "override_url": "..."}], "note": "..."}`
 - `schema/games.schema.json` – shape of the output
-- `scripts/draft_week.py` – adds missing games with `channels: []`; never changes filled entries
+- `scripts/draft_week.py` – adds missing games with pre-filled `channels`; never changes filled entries
 - `scripts/build_feed.py` – writes `public/games.json` (not committed)
 - `site/index.html` – the public page listing the week's games
 - `python3 -m unittest discover -s tests` – checks the scripts and every broadcasts file
