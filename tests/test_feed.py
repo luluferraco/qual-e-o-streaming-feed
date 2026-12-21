@@ -51,6 +51,26 @@ class FeedTests(unittest.TestCase):
                               {"KC @ BUF": {"channel": "disney", "override_url": "disneyplus://x"}})
         self.assertEqual(out["games"][1]["url"], "disneyplus://x")
 
+    def test_history_builds_one_feed_per_broadcasts_file(self):
+        calls = []
+        def fetch(query):
+            calls.append(query)
+            return self.sb
+        weeks = feed.build_history(self.channels, self.sb, fetch)
+        self.assertEqual(list(weeks), sorted(p.stem for p in (ROOT / "data/broadcasts").glob("*.json")))
+        self.assertTrue(all("dates=2026&seasontype=2&week=" in q for q in calls))
+        for f in weeks.values():
+            check(f, load("schema/games.schema.json"))
+        index = feed.week_index(weeks, "2026-wk15")
+        self.assertEqual([w["id"] for w in index["weeks"]], list(weeks))
+
+    def test_history_skips_a_week_espn_cannot_serve(self):
+        def fetch(query):
+            raise OSError("down")
+        weeks = feed.build_history(self.channels, self.sb, fetch)
+        current = f"{self.sb['season']['year']}-wk{self.sb['week']['number']}"
+        self.assertEqual(list(weeks), [current])  # only the week already in hand is built
+
     def game(self, entry, date="2026-11-26T21:25Z"):
         self.sb["events"] = [{"id": "1", "name": "A at B", "shortName": "A @ B", "date": date}]
         out = feed.build_feed(self.sb, self.channels, {"A @ B": entry})

@@ -120,6 +120,45 @@ def build_feed(sb, channels, broadcasts):
             "season": sb["season"]["year"], "week": sb["week"]["number"], "games": games}
 
 
+def parse_week_id(stem):
+    """'2026-wk15' -> (2026, 2, 15); '2026-post1' -> (2026, 3, 1)."""
+    year, rest = stem.split("-", 1)
+    kind = "post" if rest.startswith("post") else "wk"
+    return int(year), (3 if kind == "post" else 2), int(rest[len(kind):])
+
+
+def build_history(channels, current, fetch=fetch_scoreboard):
+    """One feed per week that has a broadcasts file, built the same way as games.json (schedule and channels only,
+    no scores). The schedule is read from ESPN again for each past week, so nothing from ESPN is stored in the repo.
+    Returns {week id: feed}; a week ESPN cannot serve is skipped, never a reason to stop publishing."""
+    weeks = {}
+    for path in sorted((ROOT / "data/broadcasts").glob("*.json"), key=lambda p: parse_week_id(p.stem)):
+        year, season_type, number = parse_week_id(path.stem)
+        try:
+            if (current["season"]["year"], current["season"].get("type"), current["week"]["number"]) == (year, season_type, number):
+                sb = current
+            else:
+                sb = fetch(f"?dates={year}&seasontype={season_type}&week={number}")
+            broadcasts = json.loads(path.read_text())
+            errors = check_broadcasts(broadcasts, channels)
+            if errors:
+                raise ValueError("; ".join(errors))
+            weeks[path.stem] = build_feed(sb, channels, broadcasts)
+        except Exception as e:  # noqa: BLE001 - history is optional
+            print(f"warning: skipping {path.stem}: {e}", file=sys.stderr)
+    return weeks
+
+
+def week_index(weeks, current_id):
+    return {"schemaVersion": SCHEMA_VERSION,
+            "generatedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "current": current_id,
+            "weeks": [{"id": wid, "season": f["season"], "week": f["week"], "type": parse_week_id(wid)[1],
+                       "firstKickoffBRT": f["games"][0]["kickoffBRT"] if f["games"] else None,
+                       "url": f"weeks/{wid}.json"}
+                      for wid, f in sorted(weeks.items(), key=lambda kv: parse_week_id(kv[0]))]}
+
+
 def main(argv):
     sb = load_scoreboard(argv)
     channels = json.loads((ROOT / "data/channels.json").read_text())
@@ -135,6 +174,13 @@ def main(argv):
     out = build_feed(sb, channels, broadcasts)
     (ROOT / "public").mkdir(exist_ok=True)
     (ROOT / "public/games.json").write_text(json.dumps(out, ensure_ascii=False, indent=2))
+    weeks = build_history(channels, sb) if "--scoreboard" not in argv else {}
+    (ROOT / "public/weeks").mkdir(exist_ok=True)
+    for wid, feed_ in weeks.items():
+        (ROOT / "public/weeks" / f"{wid}.json").write_text(json.dumps(feed_, ensure_ascii=False, indent=2))
+    (ROOT / "public/weeks.json").write_text(
+        json.dumps(week_index(weeks, Path(week_file(sb)).stem), ensure_ascii=False, indent=2))
+    print(f"wrote {len(weeks)} week files for the history")
     print(f"wrote {len(out['games'])} games for {out['season']} week {out['week']}; "
           f"{sum(1 for g in out['games'] if g['channel'] is None)} without a channel")
 

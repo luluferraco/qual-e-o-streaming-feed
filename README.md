@@ -17,7 +17,9 @@ Personal project. Not affiliated with or endorsed by the NFL, any broadcaster or
   `{"channels": ["getv", {"channel": "disney", "override_url": "..."}], "note": "..."}`
 - `schema/games.schema.json` – shape of the output
 - `scripts/draft_week.py` – adds missing games with pre-filled `channels`; never changes filled entries
-- `scripts/build_feed.py` – writes `public/games.json` (not committed)
+- `scripts/build_feed.py` – writes `public/games.json` (this week) plus `public/weeks.json` and
+  `public/weeks/<id>.json` (every past week that has a file in `data/broadcasts/`, same shape, schedule and channels only,
+  no scores). Past schedules are read from ESPN at build time, so the only thing kept in the repo is each week's channels. (not committed)
 - `site/index.html` – the public page listing the week's games
 - `python3 -m unittest discover -s tests` – checks the scripts and every broadcasts file
 
