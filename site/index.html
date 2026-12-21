@@ -95,6 +95,13 @@
 
   .sub { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
   #updated:empty { display: none; }
+  .pick { position: relative; display: inline-block; }
+  .pick[hidden] { display: none; }
+  .pick::after { content: "▾"; position: absolute; right: 10px; top: 50%; transform: translateY(-52%); font-size: 12px; pointer-events: none; color: var(--ink); }
+  #weekpick { appearance: none; -webkit-appearance: none; font: inherit; font-size: 13px; font-weight: 700; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 99px; padding: 4px 28px 4px 12px; cursor: pointer; }
+  #weekpick:hover { background: var(--line); }
+  #weekpick:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+  #weekpick option { color: initial; }
   #toggle { font: inherit; font-size: 12px; font-weight: 700; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 99px; padding: 4px 11px; cursor: pointer; }
   #toggle:hover { background: var(--line); }
   #toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
@@ -333,7 +340,7 @@
 <body>
 <div id="pin"></div>
 <div class="page">
-  <header><h1><picture><source srcset="header-dark.svg" media="(prefers-color-scheme: dark)"><img src="header-light.svg" alt="Passaí: Futebol Americano na TV" height="56"></picture></h1><p class="sub"><span id="week">Onde assistir aos jogos · horários de Brasília</span><span id="updated"></span><button id="toggle" type="button"></button></p></header>
+  <header><h1><picture><source srcset="header-dark.svg" media="(prefers-color-scheme: dark)"><img src="header-light.svg" alt="Passaí: Futebol Americano na TV" height="56"></picture></h1><p class="sub"><label class="pick" hidden><select id="weekpick" aria-label="Semana"></select></label><span id="week">Onde assistir aos jogos · horários de Brasília</span><span id="updated"></span><button id="toggle" type="button"></button></p></header>
   <main id="games"><p class="message">Carregando…</p></main>
   <footer>Horários de Brasília. Placares da ESPN, atualizados a cada minuto com a página aberta; “ao vivo” é estimado pelo horário de início. Projeto pessoal, sem vínculo com a NFL, emissoras ou serviços de streaming. Logos e marcas pertencem aos seus donos. Contagem anônima de visitas (GoatCounter), sem cookies.</footer>
 </div>
@@ -555,12 +562,46 @@ function draw() {
   placePin();
 }
 
+// Weeks to pick from, newest first: {id, label, url}. The current week always comes from games.json.
+let weeks = [], selected = null, request = 0;
+const PLAYOFFS = {1: "Wild Card", 2: "Rodada divisional", 3: "Final de conferência", 4: "Pro Bowl", 5: "Super Bowl"};
+const weekLabel = (type, week) => type === 3 ? (PLAYOFFS[week] || `Playoffs ${week}`) : `Semana ${week}`;
+
+function fillPicker(index, current) {
+  weeks = index.weeks.map(w => ({id: w.id, label: weekLabel(w.type, w.week), url: w.id === index.current ? "games.json" : w.url}));
+  if (!weeks.some(w => w.id === index.current)) weeks.push({id: index.current, label: weekLabel(current.type, current.week), url: "games.json"});
+  weeks.reverse();
+  const pick = document.getElementById("weekpick");
+  pick.innerHTML = weeks.map(w => `<option value="${esc(w.id)}">${esc(w.label)}</option>`).join("");
+  pick.value = selected;
+  pick.parentElement.hidden = weeks.length < 2;
+  document.getElementById("week").textContent = weeks.length < 2 ? document.getElementById("week").textContent : "horários de Brasília";
+}
+
+// The history list is optional: without it the page shows the current week as before.
+async function loadWeeks(current) {
+  try {
+    const r = await fetch("weeks.json", {cache: "no-cache"});
+    if (!r.ok) throw new Error(r.status);
+    const index = await r.json();
+    selected = selected || index.current;
+    fillPicker(index, current);
+  } catch (error) { console.error(error); }
+}
+
 function load() {
-  return fetch("games.json", {cache: "no-cache"})
+  const mine = ++request;
+  const url = weeks.find(w => w.id === selected)?.url || "games.json";
+  return fetch(url, {cache: "no-cache"})
     .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(feed => {
+    .then(async feed => {
+      if (mine !== request) return;
       games = feed.games.map(parse);
-      document.getElementById("week").textContent = `Semana ${feed.week} · horários de Brasília`;
+      if (!weeks.length) {
+        document.getElementById("week").textContent = `Semana ${feed.week} · horários de Brasília`;
+        await loadWeeks({type: 2, week: feed.week});
+      }
+      if (mine !== request) return;
       draw();
     })
     .catch(error => {
@@ -568,6 +609,13 @@ function load() {
       if (!games) main.innerHTML = '<p class="message">Não foi possível carregar os jogos.</p>';
     });
 }
+
+document.getElementById("weekpick").addEventListener("change", e => {
+  selected = e.target.value;
+  games = drawn = null;
+  main.innerHTML = "";
+  load().then(refreshScores);
+});
 
 const eastern = new Intl.DateTimeFormat("en-CA", {timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit"});
 const espnDay = date => eastern.format(date).replaceAll("-", "");
