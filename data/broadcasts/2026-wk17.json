@@ -1,0 +1,99 @@
+{
+  "_source": "channels are pre-filled guesses; check each one, keys are in data/channels.json",
+  "BAL @ CIN": {
+    "kickoffBRT": "2026-12-31 22:15",
+    "channels": [
+      "sportv", "getv"
+    ]
+  },
+  "WSH @ JAX": {
+    "kickoffBRT": "2027-01-02 18:30",
+    "channels": [
+      "sportv"
+    ]
+  },
+  "KC @ LAC": {
+    "kickoffBRT": "2027-01-02 22:00",
+    "channels": [
+      "sportv"
+    ]
+  },
+  "NO @ ATL": {
+    "kickoffBRT": "2027-01-03 15:00",
+    "channels": [
+      "dazn"
+    ]
+  },
+  "IND @ CLE": {
+    "kickoffBRT": "2027-01-03 15:00",
+    "channels": [
+      "dazn"
+    ]
+  },
+  "NYG @ DAL": {
+    "kickoffBRT": "2027-01-03 15:00",
+    "channels": [
+      "sportv2"
+    ]
+  },
+  "PIT @ TEN": {
+    "kickoffBRT": "2027-01-03 15:00",
+    "channels": [
+      "dazn"
+    ]
+  },
+  "BUF @ MIA": {
+    "kickoffBRT": "2027-01-03 15:00",
+    "channels": [
+      "dazn"
+    ]
+  },
+  "MIN @ NYJ": {
+    "kickoffBRT": "2027-01-03 15:00",
+    "channels": [
+      "dazn"
+    ]
+  },
+  "LAR @ TB": {
+    "kickoffBRT": "2027-01-03 15:00",
+    "channels": [
+      "dazn"
+    ]
+  },
+  "SEA @ CAR": {
+    "kickoffBRT": "2027-01-03 15:00",
+    "channels": [
+      "disney"
+    ]
+  },
+  "LV @ ARI": {
+    "kickoffBRT": "2027-01-03 18:05",
+    "channels": [
+      "dazn"
+    ]
+  },
+  "DET @ CHI": {
+    "kickoffBRT": "2027-01-03 18:25",
+    "channels": [
+      "sportv2", "getv"
+    ]
+  },
+  "PHI @ SF": {
+    "kickoffBRT": "2027-01-03 18:25",
+    "channels": [
+      "disney"
+    ]
+  },
+  "DEN @ NE": {
+    "kickoffBRT": "2027-01-03 22:20",
+    "channels": [
+      "sportv2"
+    ]
+  },
+  "HOU @ GB": {
+    "kickoffBRT": "2027-01-04 22:15",
+    "channels": [
+      "disney"
+    ]
+  }
+}
