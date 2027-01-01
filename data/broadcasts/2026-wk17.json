@@ -3,19 +3,19 @@
   "BAL @ CIN": {
     "kickoffBRT": "2026-12-31 22:15",
     "channels": [
-      "sportv2"
+      "sportv2", "getv"
     ]
   },
   "WSH @ JAX": {
     "kickoffBRT": "2027-01-02 18:30",
     "channels": [
-      "dazn"
+      "sportv"
     ]
   },
   "KC @ LAC": {
     "kickoffBRT": "2027-01-02 22:00",
     "channels": [
-      "dazn"
+      "sportv"
     ]
   },
   "NO @ ATL": {
@@ -33,7 +33,7 @@
   "NYG @ DAL": {
     "kickoffBRT": "2027-01-03 15:00",
     "channels": [
-      "dazn"
+      "sportv"
     ]
   },
   "PIT @ TEN": {
@@ -63,7 +63,7 @@
   "SEA @ CAR": {
     "kickoffBRT": "2027-01-03 15:00",
     "channels": [
-      "dazn"
+      "disney"
     ]
   },
   "LV @ ARI": {
@@ -75,13 +75,13 @@
   "DET @ CHI": {
     "kickoffBRT": "2027-01-03 18:25",
     "channels": [
-      "dazn"
+      "sportv", "getv"
     ]
   },
   "PHI @ SF": {
     "kickoffBRT": "2027-01-03 18:25",
     "channels": [
-      "dazn"
+      "disney"
     ]
   },
   "DEN @ NE": {
