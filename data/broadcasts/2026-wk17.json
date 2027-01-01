@@ -3,7 +3,7 @@
   "BAL @ CIN": {
     "kickoffBRT": "2026-12-31 22:15",
     "channels": [
-      "sportv2", "getv"
+      "sportv", "getv"
     ]
   },
   "WSH @ JAX": {
@@ -33,7 +33,7 @@
   "NYG @ DAL": {
     "kickoffBRT": "2027-01-03 15:00",
     "channels": [
-      "sportv"
+      "sportv2"
     ]
   },
   "PIT @ TEN": {
@@ -75,7 +75,7 @@
   "DET @ CHI": {
     "kickoffBRT": "2027-01-03 18:25",
     "channels": [
-      "sportv", "getv"
+      "sportv2", "getv"
     ]
   },
   "PHI @ SF": {
